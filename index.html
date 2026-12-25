@@ -1,261 +1,323 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hunter | نادي محبي القطط والمتجر</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hunter & Tutu | Katzenliebhaber-Club & Exklusiver Shop</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
 
-        body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            color: #ffffff;
-            background-color: #0f172a;
-            background-image: radial-gradient(circle at top left, rgba(251, 146, 60, 0.18), transparent 45%),
-                              radial-gradient(circle at bottom right, rgba(30, 41, 59, 0.8), transparent 50%);
-        }
+    body {
+      background-color: #fff8f0;
+      color: #333;
+      line-height: 1.6;
+    }
 
-        /* صورة القطة في الزاوية العلوية اليسرى */
-        .top-left-cat {
-            position: fixed;
-            top: 25px;
-            left: 25px;
-            width: 115px;
-            height: 115px;
-            border-radius: 24px;
-            object-fit: cover;
-            border: 3px solid #fb923c;
-            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.4);
-            z-index: 100;
-            transition: transform 0.3s ease;
-            background-color: #1e293b;
-        }
+    header {
+      background: linear-gradient(135deg, #ff8c42, #ff5e3a);
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
 
-        .top-left-cat:hover {
-            transform: scale(1.08) rotate(-3deg);
-        }
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
 
-        .header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
+    header p {
+      font-size: 1.2rem;
+      opacity: 0.95;
+    }
 
-        .brand-title {
-            font-size: 64px;
-            font-weight: 900;
-            letter-spacing: 3px;
-            color: #fb923c;
-            text-shadow: 0 4px 20px rgba(251, 146, 60, 0.5);
-            line-height: 1;
-        }
+    /* قسم الصورتين المتقابلتين للقط البرتقالي */
+    .cats-showcase {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+      flex-wrap: wrap;
+    }
 
-        .subtitle {
-            font-size: 18px;
-            color: #e2e8f0;
-            margin-top: 8px;
-            font-weight: 600;
-        }
+    .cat-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(255, 140, 66, 0.18);
+      flex: 1;
+      min-width: 300px;
+      max-width: 480px;
+      transition: transform 0.3s ease;
+    }
 
-        .card {
-            background: rgba(30, 41, 59, 0.85);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(251, 146, 60, 0.3);
-            border-radius: 24px;
-            padding: 35px 30px;
-            max-width: 450px;
-            width: 100%;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
-        }
+    .cat-card:hover {
+      transform: translateY(-6px);
+    }
 
-        .card h2 {
-            text-align: center;
-            font-size: 22px;
-            margin-bottom: 8px;
-            color: #fdba74;
-        }
+    .cat-card img {
+      width: 100%;
+      height: 360px; /* حجم كبير وواضح للصورة */
+      object-fit: cover;
+      border-radius: 15px;
+      border: 4px solid #ff8c42;
+    }
 
-        .card p.desc {
-            text-align: center;
-            font-size: 14px;
-            color: #cbd5e1;
-            margin-bottom: 22px;
-        }
+    .cat-name {
+      margin-top: 15px;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #e65100;
+      letter-spacing: 1px;
+    }
 
-        .form-group {
-            margin-bottom: 15px;
-        }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto 50px auto;
+      padding: 0 20px;
+    }
 
-        .form-group label {
-            display: block;
-            font-size: 14px;
-            margin-bottom: 6px;
-            color: #f8fafc;
-        }
+    /* قسم التسجيل */
+    .register-box {
+      background: white;
+      padding: 35px;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+      text-align: center;
+      margin-bottom: 40px;
+    }
 
-        .form-group input {
-            width: 100%;
-            padding: 12px 15px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            background: rgba(15, 23, 42, 0.7);
-            color: #fff;
-            font-size: 15px;
-            outline: none;
-        }
+    .register-box h2 {
+      color: #ff5e3a;
+      margin-bottom: 10px;
+    }
 
-        .form-group input:focus {
-            border-color: #fb923c;
-        }
+    .register-box p {
+      color: #666;
+      margin-bottom: 20px;
+    }
 
-        .submit-btn {
-            width: 100%;
-            padding: 14px;
-            margin-top: 10px;
-            border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #f97316, #fb923c);
-            color: #0f172a;
-            font-size: 16px;
-            font-weight: 800;
-            cursor: pointer;
-        }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 450px;
+      margin: 0 auto;
+    }
 
-        #store-section {
-            display: none;
-            max-width: 750px;
-            width: 100%;
-            text-align: center;
-        }
+    input {
+      padding: 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
 
-        .welcome-banner {
-            background: rgba(251, 146, 60, 0.15);
-            border: 1px solid #fb923c;
-            padding: 15px;
-            border-radius: 16px;
-            margin-bottom: 25px;
-        }
+    input:focus {
+      outline: none;
+      border-color: #ff8c42;
+    }
 
-        .products {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
+    button {
+      background-color: #ff6f00;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
 
-        .product-item {
-            background: rgba(30, 41, 59, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            padding: 20px;
-            text-align: center;
-        }
+    button:hover {
+      background-color: #e65100;
+    }
 
-        .product-icon { font-size: 40px; margin-bottom: 10px; }
-        .product-title { font-weight: 700; font-size: 17px; margin-bottom: 5px; }
-        .product-price { color: #fb923c; font-weight: 800; margin-bottom: 12px; }
+    .welcome-msg {
+      display: none;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
 
-        .buy-btn {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 8px 16px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-        }
+    /* قسم المتجر */
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
-        .buy-btn:hover { background: #fb923c; color: #0f172a; }
-    </style>
+    .shop-header h2 {
+      color: #333;
+      font-size: 1.8rem;
+    }
+
+    .cart-badge {
+      background: #ff5e3a;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      transition: transform 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .product-icon {
+      font-size: 3.5rem;
+      margin-bottom: 15px;
+    }
+
+    .product-card h3 {
+      margin-bottom: 10px;
+      color: #222;
+    }
+
+    .price {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #ff6f00;
+      margin-bottom: 18px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      background: #333;
+      color: #eee;
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- صورة القطة في الأعلى يساراً مع تجربة كل الامتدادات تلقائياً -->
-    <img id="catLogo" src="cat.jpg" alt="Hunter Cat" class="top-left-cat" onerror="tryNextFormat()">
+  <header>
+    <h1>Hunter & Tutu 🐾</h1>
+    <p>Katzenliebhaber-Club & Exklusiver Shop</p>
+  </header>
 
-    <div class="header">
-        <div class="brand-title">Hunter</div>
-        <div class="subtitle">🐾 نادي محبي القطط والمتجر الحصري</div>
+  <!-- عرض الصورتين الكبيرتين: Tutu على اليسار و Hunter على اليمين -->
+  <section class="cats-showcase">
+    <!-- الجانب الأيسر: Tutu -->
+    <div class="cat-card">
+      <img src="cat.jpg" alt="Tutu - Orange Katze">
+      <div class="cat-name">Tutu</div>
     </div>
 
-    <div class="card" id="register-card">
-        <h2>انضم إلى نادي محبي القطط</h2>
-        <p class="desc">أنشئ حسابك مجاناً الآن لتصفح منتجات متجر Hunter الحصرية</p>
-        
-        <form onsubmit="openStore(event)">
-            <div class="form-group">
-                <label>الاسم الكامل</label>
-                <input type="text" id="userName" placeholder="اكتب اسمك هنا..." required>
-            </div>
-            <div class="form-group">
-                <label>البريد الإلكتروني</label>
-                <input type="email" id="userEmail" placeholder="example@email.com" required>
-            </div>
-            <div class="form-group">
-                <label>كلمة المرور</label>
-                <input type="password" id="userPass" placeholder="••••••••" required>
-            </div>
-            <button type="submit" class="submit-btn">إنشاء حساب ودخول المتجر 🐾</button>
-        </form>
+    <!-- الجانب الأيمن: Hunter -->
+    <div class="cat-card">
+      <img src="cat.jpg" alt="Hunter - Orange Katze">
+      <div class="cat-name">Hunter</div>
     </div>
+  </section>
 
-    <div id="store-section">
-        <div class="welcome-banner">
-            <h3 id="welcome-msg">أهلاً بك في النادي!</h3>
-            <p style="font-size: 14px; color: #cbd5e1; margin-top: 4px;">تم تفعيل عضويتك بنجاح، تصفح منتجاتنا المختارة لقطتك:</p>
+  <div class="container">
+    <!-- نموذج التسجيل -->
+    <section class="register-box">
+      <h2>Tritt dem Katzenliebhaber-Club bei</h2>
+      <p>Erstelle jetzt kostenlos dein Konto, um exklusive Produkte im Hunter & Tutu Shop zu entdecken</p>
+      
+      <form class="form-group" onsubmit="registerUser(event)">
+        <input type="text" id="username" placeholder="Vollständiger Name" required>
+        <input type="email" id="email" placeholder="E-Mail-Adresse" required>
+        <input type="password" id="password" placeholder="Passwort" required>
+        <button type="submit">Konto erstellen & Shop betreten 🐾</button>
+      </form>
+
+      <div id="welcomeBox" class="welcome-msg">
+        Willkommen im Club! Deine Mitgliedschaft wurde erfolgreich aktiviert. Viel Spaß beim Stöbern!
+      </div>
+    </section>
+
+    <!-- قسم المنتجات -->
+    <section>
+      <div class="shop-header">
+        <h2>Ausgewählte Produkte für deine Katze</h2>
+        <div class="cart-badge">🛒 Warenkorb: <span id="cartCount">0</span> Artikel (<span id="cartTotal">0</span> €)</div>
+      </div>
+
+      <div class="products">
+        <div class="product-card">
+          <div class="product-icon">🧶</div>
+          <h3>Intelligenter Spielball</h3>
+          <div class="price">15 €</div>
+          <button onclick="addToCart('Intelligenter Spielball', 15)">In den Warenkorb</button>
         </div>
 
-        <div class="products">
-            <div class="product-item">
-                <div class="product-icon">🧶</div>
-                <div class="product-title">كرة اللعب الذكية</div>
-                <div class="product-price">15 €</div>
-                <button class="buy-btn" onclick="alert('تمت إضافة المنتج للسلة!')">أضف للسلة</button>
-            </div>
-            <div class="product-item">
-                <div class="product-icon">🐟</div>
-                <div class="product-title">مكافآت السلمون الفاخرة</div>
-                <div class="product-price">12 €</div>
-                <button class="buy-btn" onclick="alert('تمت إضافة المنتج للسلة!')">أضف للسلة</button>
-            </div>
-            <div class="product-item">
-                <div class="product-icon">🛏️</div>
-                <div class="product-title">سرير Hunter الدافئ</div>
-                <div class="product-price">35 €</div>
-                <button class="buy-btn" onclick="alert('تمت إضافة المنتج للسلة!')">أضف للسلة</button>
-            </div>
+        <div class="product-card">
+          <div class="product-icon">🐟</div>
+          <h3>Premium Lachs-Leckerlis</h3>
+          <div class="price">12 €</div>
+          <button onclick="addToCart('Premium Lachs-Leckerlis', 12)">In den Warenkorb</button>
         </div>
-    </div>
 
-    <script>
-        // دالة ذكية للبحث عن الصورة مهما كانت صيغتها
-        const formats = ['cat.png', 'cat.jpeg', 'cat.webp', 'cat.jpg.jpg'];
-        let formatIndex = 0;
+        <div class="product-card">
+          <div class="product-icon">🛏️</div>
+          <h3>Kuscheliges Hunter-Bett</h3>
+          <div class="price">35 €</div>
+          <button onclick="addToCart('Kuscheliges Hunter-Bett', 35)">In den Warenkorb</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
-        function tryNextFormat() {
-            if (formatIndex < formats.length) {
-                document.getElementById('catLogo').src = formats[formatIndex];
-                formatIndex++;
-            }
-        }
+  <footer>
+    &copy; 2026 Hunter & Tutu Katzenclub. Alle Rechte vorbehalten.
+  </footer>
 
-        function openStore(event) {
-            event.preventDefault();
-            const name = document.getElementById('userName').value;
-            document.getElementById('register-card').style.display = 'none';
-            document.getElementById('store-section').style.display = 'block';
-            document.getElementById('welcome-msg').innerText = "أهلاً بك يا " + name + " في نادي Hunter! 🐱";
-        }
-    </script>
+  <script>
+    let count = 0;
+    let total = 0;
+
+    function registerUser(event) {
+      event.preventDefault();
+      const name = document.getElementById('username').value;
+      const welcomeBox = document.getElementById('welcomeBox');
+      welcomeBox.innerText = `Willkommen im Club, ${name}! Deine Mitgliedschaft wurde erfolgreich aktiviert.`;
+      welcomeBox.style.display = 'block';
+    }
+
+    function addToCart(productName, price) {
+      count++;
+      total += price;
+      document.getElementById('cartCount').innerText = count;
+      document.getElementById('cartTotal').innerText = total;
+      alert(`"${productName}" wurde zum Warenkorb hinzugefügt!`);
+    }
+  </script>
 
 </body>
 </html>
