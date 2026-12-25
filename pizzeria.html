@@ -1,11 +1,264 @@
-  <canvas id="gameCanvas" width="1040" height="620"></canvas>
-
-  <div class="bottom-bar">
-    Steuerung: Klicke/Ziehe auf den Boden oder nutze WASD / Pfeiltasten | Alle Käufe & Mitarbeiter findest du im 🛒 Shop!
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tutu & Hunter Pizzeria 2.5D 🍕</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #120b07;
+      color: #fff;
+      padding: 4px;
+      overflow: hidden;
+    }
+    .game-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+      border: 3px solid #ffa000;
+      background: #f5e6d3;
+    }
+    .menu-toggle-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      background: rgba(30, 22, 18, 0.92);
+      color: #ffb300;
+      border: 2px solid #ffa000;
+      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .menu-toggle-btn:active { transform: scale(0.94); }
+    .hud-drawer {
+      display: none;
+      position: absolute;
+      top: 60px;
+      right: 10px;
+      z-index: 29;
+      width: 290px;
+      max-width: calc(100% - 20px);
+      background: rgba(33, 24, 20, 0.96);
+      border: 2.5px solid #ffa000;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hud-drawer.open { display: flex; }
+    .stats-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid #ffa000;
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .combo-badge {
+      background: linear-gradient(135deg, #ff5722, #ff9800);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      display: none;
+    }
+    .stage-box {
+      background: #fffdf8;
+      color: #3e2723;
+      border: 2px solid #6d4c41;
+      padding: 8px 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .stage-header { font-weight: 800; font-size: 0.82rem; color: #bf360c; display: flex; justify-content: space-between; gap: 6px; }
+    .prog-track {
+      width: 100%;
+      height: 9px;
+      background: #e0d4c8;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 5px 0;
+      border: 1px solid #bcaaa4;
+    }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb300, #00c853); transition: width 0.25s; }
+    .stage-next { font-size: 0.74rem; font-weight: bold; color: #2e7d32; }
+    .fever-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid #ffd54f;
+      padding: 7px 10px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .fever-track { width: 100%; height: 8px; background: #4e342e; border-radius: 6px; overflow: hidden; margin-top: 4px; }
+    .fever-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9100, #ffd600); transition: width 0.2s; }
+    .hud-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.88rem;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-shop { flex: 1 1 100%; background: linear-gradient(135deg, #ffb300, #ff6f00); color: #fff; font-size: 0.95rem; }
+    .btn-icon { flex: 1; background: #5d4037; color: #fff; }
+    .btn-reset { flex: 1; background: #c62828; color: #fff; }
+    .drawer-hint {
+      font-size: 0.74rem;
+      color: #ffe0b2;
+      text-align: center;
+      line-height: 1.4;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding-top: 6px;
+    }
+    canvas { display: block; width: 100%; height: auto; max-height: 94vh; cursor: pointer; touch-action: none; }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.84);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 10px;
+    }
+    .modal-card {
+      background: #fff8f0;
+      color: #333;
+      padding: 16px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 660px;
+      border: 4px solid #ff8f00;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px;
+      border: 2px solid #ffb74d;
+      background: #ffe0b2;
+      color: #5d4037;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .tab-btn.active { background: #ff6f00; color: #fff; border-color: #e65100; }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .shop-card {
+      background: #fff;
+      border: 2px solid #ffcc80;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .shop-card.locked { opacity: 0.65; background: #f5f5f5; border-color: #bdbdbd; }
+    .card-art {
+      height: 54px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff3e0;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 1.9rem;
+    }
+    .card-title { font-weight: 800; font-size: 0.9rem; color: #3e2723; margin-bottom: 4px; }
+    .card-desc { font-size: 0.75rem; color: #666; margin-bottom: 8px; min-height: 26px; }
+    .card-btn {
+      background: #00c853;
+      color: #fff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+    .card-btn:disabled { background: #9e9e9e; cursor: not-allowed; }
+    .card-btn.equipped { background: #1976d2; }
+    .celebrate-card {
+      background: linear-gradient(180deg, #fffdf7, #ffe0b2);
+      color: #3e2723;
+      padding: 24px;
+      border-radius: 22px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      border: 5px solid #ffb300;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <button class="menu-toggle-btn" id="menuToggleBtn" onclick="document.getElementById('hudDrawer').classList.toggle('open')">☰</button>
+    <div class="hud-drawer" id="hudDrawer">
+      <div class="stats-card">
+        <span>💵 <span id="uiCoins">60</span> €</span>
+        <span style="color:#ffd54f;">🏆 <span id="uiPoints">0</span> Pkt</span>
+        <span class="combo-badge" id="uiCombo">🔥 x2</span>
+      </div>
+      <div class="stage-box">
+        <div class="stage-header">
+          <span id="stageName">Phase 1: Start</span>
+          <span id="stageGoalText">0 / 350 Pkt</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="stageProgFill"></div></div>
+        <div class="stage-next" id="stageUnlockHint">Nächstes Ziel: Raum 2 & Eismaschine</div>
+      </div>
+      <div class="fever-box">
+        <div style="font-size:0.78rem; font-weight:bold; color:#ffd54f;" id="feverLabel">⚡ RUSH-METER</div>
+        <div class="fever-track"><div class="fever-fill" id="feverFill"></div></div>
+      </div>
+      <div class="hud-btns">
+        <button class="btn btn-shop" onclick="document.getElementById('hudDrawer').classList.remove('open'); openShop('rooms');">🛒 Shop & Ausbau</button>
+        <button class="btn btn-icon" id="btnSound" onclick="toggleSound()" title="Musik & Ton">🔊</button>
+        <button class="btn btn-reset" onclick="resetGame()" title="Neu starten">🔄</button>
+        <a href="index.html" class="btn btn-icon" title="Zum Forum">🏠</a>
+      </div>
+      <div class="drawer-hint">
+        Klicke/Ziehe auf den Boden zum Laufen<br>🗑️ Mülleimer entfernt falsche Items
+      </div>
+    </div>
+    <canvas id="gameCanvas" width="1040" height="620"></canvas>
   </div>
-</div>
 
-  <!-- نافذة المتجر المصور -->
   <div class="modal-overlay" id="shopModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -22,7 +275,6 @@
     </div>
   </div>
 
-  <!-- صندوق التهنئة والجائزة عند إتمام المرحلة -->
   <div class="modal-overlay" id="stageModal">
     <div class="celebrate-card">
       <div style="font-size:3.2rem; margin-bottom:8px;">🎉🏆🎉</div>
@@ -34,10 +286,8 @@
       <button class="btn btn-shop" style="width:100%; padding:12px; font-size:1.05rem;" onclick="claimNextStage()">Weiter zur nächsten Phase 🚀</button>
     </div>
   </div>
+
   <script>
-    // =========================================================================
-    // 1. الإعدادات القابلة للتعديل بسهولة في المستقبل (CONFIG)
-    // =========================================================================
     const CONFIG = {
       playerBaseSpeed: 4.1,
       workerBaseSpeed: 2.7,
@@ -60,34 +310,13 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    // حالة الحفظ الدائمة
     let save = JSON.parse(localStorage.getItem('tutuPizzeriaMasterV4')) || {
-      coins: 60,
-      points: 0,
-      stage: 1,
-      stageClaimed: [false, false, false],
-      outfit: 'classic',
-      ownedOutfits: ['classic'],
-      // الغرف والماكينات
-      builtCoffee: false,
-      builtRoom2: false,
-      builtIce: false,
-      builtVipRoom: false,
-      builtJuice: false,
-      tablesUnlocked: [true, true, false, false, false, false], // 2 في الصالة الرئيسية، 2 في الغرفة 2، 2 في VIP
-      // العمال (كل عامل سعره 100€)
-      hiredBubu: false,      // باندا لتنظيف الصحون فقط (الوحيدة باسم)
-      hiredTutu: false,      // قط طاهي بيتزا 1
-      hiredHunter: false,    // قط طاهي بيتزا 2
-      hiredCoffee: false,    // بشري لماكينة القهوة
-      hiredIce: false,       // بشري لماكينة الآيس كريم
-      hiredJuice: false,     // بشري لعصارة العصير
-      // التطويرات
-      pSpeedLvl: 1,
-      pCapLvl: 1,
-      machineLvl: 1,
-      wSpeedLvl: 1,
-      wCapLvl: 1
+      coins: 60, points: 0, stage: 1, stageClaimed: [false, false, false],
+      outfit: 'classic', ownedOutfits: ['classic'],
+      builtCoffee: false, builtRoom2: false, builtIce: false, builtVipRoom: false, builtJuice: false,
+      tablesUnlocked: [true, true, false, false, false, false],
+      hiredBubu: false, hiredTutu: false, hiredHunter: false, hiredCoffee: false, hiredIce: false, hiredJuice: false,
+      pSpeedLvl: 1, pCapLvl: 1, machineLvl: 1, wSpeedLvl: 1, wCapLvl: 1
     };
 
     function persist() { localStorage.setItem('tutuPizzeriaMasterV4', JSON.stringify(save)); }
@@ -98,9 +327,6 @@
       }
     }
 
-    // =========================================================================
-    // 2. نظام الصوت والموسيقى الهادئة (Web Audio API)
-    // =========================================================================
     let soundEnabled = true, bgmInterval = null, bgmStep = 0;
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -135,10 +361,6 @@
       if (soundEnabled && !bgmInterval) startBgm();
     }
     window.addEventListener('pointerdown', () => { if (soundEnabled && !bgmInterval) startBgm(); }, { once: true });
-
-    // =========================================================================
-    // 3. مواقع المحطات، الطاولات، العمال، والمحفزات
-    // =========================================================================
     let player = { x: 265, y: 310, tx: 265, ty: 310, stack: [], walk: 0, turboTimer: 0 };
 
     let workers = {
@@ -159,7 +381,6 @@
       sink:   { x: 260, y: 535 }
     };
 
-    // الطاولات: 0,1 الصالة الرئيسية | 2,3 الغرفة الثانية | 4,5 قسم VIP
     let tables = [
       { id: 0, room: 1, x: 560, y: 205, guest: null, dirty: false },
       { id: 1, room: 1, x: 560, y: 410, guest: null, dirty: false },
@@ -171,12 +392,9 @@
 
     let cashRegister = { x: 355, y: 195, money: 0 };
     let queue = [], floats = [], confetti = [], spawnTick = 90, animTick = 0;
-
-    // محفزات الدوبامين: Combo + Fever Mode + صندوق الهدايا المفاجئ
     let comboCount = 0, feverEnergy = 0, feverTimer = 0;
     let mysteryBox = { active: false, x: 435, y: 310, timer: 0, servedCounter: 0 };
 
-    // أزياء اللاعب القابلة للشراء
     const OUTFITS = [
       { id: 'classic', name: 'Chef Klassik',   icon: '👨‍🍳', desc: 'Weißes Koch-Outfit',       cost: 0,   shirt: '#ffffff', hat: '#ffffff', trim: '#ff5722' },
       { id: 'golden',  name: 'Meister-Gold',   icon: '🌟', desc: 'Goldene Chef-Uniform',     cost: 180, shirt: '#ffd54f', hat: '#ffb300', trim: '#bf360c' },
@@ -184,9 +402,147 @@
       { id: 'nature',  name: 'Bio-Gourmet',    icon: '🌿', desc: 'Grüne Saftbar-Schürze',    cost: 240, shirt: '#43a047', hat: '#ffffff', trim: '#1b5e20' }
     ];
 
-    // =========================================================================
-    // 4. منطق المتجر المصور (4 تبويبات) وصندوق التهنئة بالمراحل
-    // =========================================================================
+    let currentTab = 'rooms';
+    function openShop(tab = 'rooms') {
+      currentTab = tab;
+      document.getElementById('shopModal').style.display = 'flex';
+      switchTab(tab);
+    }
+    function closeShop() { document.getElementById('shopModal').style.display = 'none'; }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['rooms', 'staff', 'upg', 'skins'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      renderShop();
+    }
+
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+
+      if (currentTab === 'rooms') {
+        const items = [
+          { key: 'coffee',   icon: '☕', title: 'Kaffeemaschine',  desc: 'Espresso & Kaffee (+18€)',      cost: 70,  owned: save.builtCoffee,  minStage: 1 },
+          { key: 'room2',    icon: '🚪', title: 'Raum 2 Ausbau',   desc: 'Neuer Speiseraum + Tisch 3',    cost: 160, owned: save.builtRoom2,   minStage: 2 },
+          { key: 'table3',   icon: '🪑', title: 'Tisch 4 (Raum 2)',desc: 'Zweiter Tisch in Raum 2',       cost: 120, owned: save.tablesUnlocked[3], minStage: 2, reqRoom2: true },
+          { key: 'ice',      icon: '🍦', title: 'Eismaschine',     desc: 'Soft-Eis Spezialität (+22€)',   cost: 150, owned: save.builtIce,     minStage: 2 },
+          { key: 'vip',      icon: '👑', title: 'VIP-Lounge',      desc: 'Exklusiver Bereich + VIP-Tisch',cost: 320, owned: save.builtVipRoom, minStage: 3 },
+          { key: 'table5',   icon: '🛋️', title: 'VIP-Tisch 2',     desc: 'Zweiter Tisch im VIP-Bereich',  cost: 220, owned: save.tablesUnlocked[5], minStage: 3, reqVip: true },
+          { key: 'juice',    icon: '🍹', title: 'Frische Saftbar', desc: 'Frischer Obstsaft (+28€)',      cost: 260, owned: save.builtJuice,   minStage: 3 }
+        ];
+        items.forEach(it => {
+          const lockedStage = save.stage < it.minStage;
+          const lockedReq = (it.reqRoom2 && !save.builtRoom2) || (it.reqVip && !save.builtVipRoom);
+          const locked = lockedStage || lockedReq;
+          let btnLabel = it.owned ? '✅ Gekauft' : (lockedStage ? `🔒 Ab Phase ${it.minStage}` : (lockedReq ? '🔒 Raum fehlt' : `${it.cost} €`));
+          grid.innerHTML += `
+            <div class="shop-card ${locked ? 'locked' : ''}">
+              <div class="card-art">${it.icon}</div>
+              <div class="card-title">${it.title}</div>
+              <div class="card-desc">${it.desc}</div>
+              <button class="card-btn" ${(it.owned || locked || save.coins < it.cost) ? 'disabled' : ''} onclick="buyRoomItem('${it.key}', ${it.cost})">${btnLabel}</button>
+            </div>`;
+        });
+      }
+
+      if (currentTab === 'staff') {
+        const staffList = [
+          { key: 'bubu',   icon: '🐼', title: 'Bubu (Reinigung)', desc: 'Sammelt & spült nur schmutzige Teller', cost: 100, owned: save.hiredBubu,   req: true },
+          { key: 'tutu',   icon: '🐈', title: 'Pizza-Katze 1',    desc: 'Bedient den Pizzaofen (1/2)',          cost: 100, owned: save.hiredTutu,   req: true },
+          { key: 'hunter', icon: '🐱', title: 'Pizza-Katze 2',    desc: 'Zweiter Pizza-Helfer (2/2)',           cost: 100, owned: save.hiredHunter, req: true },
+          { key: 'coffee', icon: '🧑‍🍳', title: 'Kaffee-Barista',  desc: 'Bedient nur die Kaffeemaschine',       cost: 100, owned: save.hiredCoffee, req: save.builtCoffee, reqTxt: '🔒 Kaffeemaschine' },
+          { key: 'ice',    icon: '👩‍🍳', title: 'Eis-Spezialist',  desc: 'Bedient nur die Eismaschine',          cost: 100, owned: save.hiredIce,    req: save.builtIce,    reqTxt: '🔒 Eismaschine' },
+          { key: 'juice',  icon: '🧑', title: 'Saftbar-Profi',    desc: 'Bedient nur die frische Saftbar',      cost: 100, owned: save.hiredJuice,  req: save.builtJuice,  reqTxt: '🔒 Saftbar' }
+        ];
+        staffList.forEach(st => {
+          const btnLabel = st.owned ? '✅ Eingestellt' : (!st.req ? st.reqTxt : `${st.cost} €`);
+          grid.innerHTML += `
+            <div class="shop-card ${!st.req ? 'locked' : ''}">
+              <div class="card-art">${st.icon}</div>
+              <div class="card-title">${st.title}</div>
+              <div class="card-desc">${st.desc}</div>
+              <button class="card-btn" ${(st.owned || !st.req || save.coins < st.cost) ? 'disabled' : ''} onclick="hireStaff('${st.key}', ${st.cost})">${btnLabel}</button>
+            </div>`;
+        });
+      }
+
+      if (currentTab === 'upg') {
+        const upgs = [
+          { key: 'pSpeed',  icon: '👟', title: 'Chef-Tempo',       desc: `Stufe ${save.pSpeedLvl} (Schneller laufen)`,              cost: save.pSpeedLvl * 55 },
+          { key: 'pCap',    icon: '🥞', title: 'Chef-Kapazität',   desc: `Max. ${CONFIG.playerBaseCap + save.pCapLvl - 1} Items tragen`, cost: save.pCapLvl * 65 },
+          { key: 'machine', icon: '🔥', title: 'Maschinen-Power',  desc: `Stufe ${save.machineLvl} (Schnellere Zubereitung)`,       cost: save.machineLvl * 75 },
+          { key: 'wSpeed',  icon: '⚡', title: 'Personal-Tempo',   desc: `Stufe ${save.wSpeedLvl} (Alle Mitarbeiter schneller)`,    cost: save.wSpeedLvl * 70 },
+          { key: 'wCap',    icon: '🍽️', title: 'Personal-Menge',   desc: `${CONFIG.workerBaseCap + save.wCapLvl - 1} Teller/Items pro Lauf`, cost: save.wCapLvl * 85 }
+        ];
+        upgs.forEach(u => {
+          grid.innerHTML += `
+            <div class="shop-card">
+              <div class="card-art">${u.icon}</div>
+              <div class="card-title">${u.title}</div>
+              <div class="card-desc">${u.desc}</div>
+              <button class="card-btn" ${save.coins < u.cost ? 'disabled' : ''} onclick="buyUpgrade('${u.key}', ${u.cost})">${u.cost} €</button>
+            </div>`;
+        });
+      }
+
+      if (currentTab === 'skins') {
+        OUTFITS.forEach(o => {
+          const isOwned = save.ownedOutfits.includes(o.id);
+          const isEq = save.outfit === o.id;
+          const btnTxt = isEq ? '⭐ Aktiv' : (isOwned ? 'Anziehen' : `${o.cost} €`);
+          grid.innerHTML += `
+            <div class="shop-card">
+              <div class="card-art">${o.icon}</div>
+              <div class="card-title">${o.name}</div>
+              <div class="card-desc">${o.desc}</div>
+              <button class="card-btn ${isEq ? 'equipped' : ''}" ${(!isOwned && save.coins < o.cost) ? 'disabled' : ''} onclick="selectOutfit('${o.id}', ${o.cost})">${btnTxt}</button>
+            </div>`;
+        });
+      }
+    }
+    let player = { x: 265, y: 310, tx: 265, ty: 310, stack: [], walk: 0, turboTimer: 0 };
+
+    let workers = {
+      bubu:   { x: 485, y: 530, stack: [], walk: 0, idleX: 485, idleY: 530 },
+      tutu:   { x: 185, y: 150, stack: [], walk: 0, idleX: 185, idleY: 150 },
+      hunter: { x: 185, y: 205, stack: [], walk: 0, idleX: 185, idleY: 205 },
+      coffee: { x: 185, y: 290, stack: [], walk: 0, idleX: 185, idleY: 290 },
+      ice:    { x: 185, y: 405, stack: [], walk: 0, idleX: 185, idleY: 405 },
+      juice:  { x: 185, y: 515, stack: [], walk: 0, idleX: 185, idleY: 515 }
+    };
+
+    let stations = {
+      pizza:  { x: 92,  y: 170, stock: 0, timer: 0, max: 4 },
+      coffee: { x: 92,  y: 290, stock: 0, timer: 0, max: 3 },
+      ice:    { x: 92,  y: 405, stock: 0, timer: 0, max: 3 },
+      juice:  { x: 92,  y: 515, stock: 0, timer: 0, max: 3 },
+      trash:  { x: 260, y: 135 },
+      sink:   { x: 260, y: 535 }
+    };
+
+    let tables = [
+      { id: 0, room: 1, x: 560, y: 205, guest: null, dirty: false },
+      { id: 1, room: 1, x: 560, y: 410, guest: null, dirty: false },
+      { id: 2, room: 2, x: 755, y: 205, guest: null, dirty: false },
+      { id: 3, room: 2, x: 755, y: 410, guest: null, dirty: false },
+      { id: 4, room: 3, x: 935, y: 205, guest: null, dirty: false },
+      { id: 5, room: 3, x: 935, y: 410, guest: null, dirty: false }
+    ];
+
+    let cashRegister = { x: 355, y: 195, money: 0 };
+    let queue = [], floats = [], confetti = [], spawnTick = 90, animTick = 0;
+    let comboCount = 0, feverEnergy = 0, feverTimer = 0;
+    let mysteryBox = { active: false, x: 435, y: 310, timer: 0, servedCounter: 0 };
+
+    const OUTFITS = [
+      { id: 'classic', name: 'Chef Klassik',   icon: '👨‍🍳', desc: 'Weißes Koch-Outfit',       cost: 0,   shirt: '#ffffff', hat: '#ffffff', trim: '#ff5722' },
+      { id: 'golden',  name: 'Meister-Gold',   icon: '🌟', desc: 'Goldene Chef-Uniform',     cost: 180, shirt: '#ffd54f', hat: '#ffb300', trim: '#bf360c' },
+      { id: 'royal',   name: 'VIP-Direktor',   icon: '👑', desc: 'Edler Samt-Anzug',         cost: 350, shirt: '#5e35b1', hat: '#ffd54f', trim: '#ffd54f' },
+      { id: 'nature',  name: 'Bio-Gourmet',    icon: '🌿', desc: 'Grüne Saftbar-Schürze',    cost: 240, shirt: '#43a047', hat: '#ffffff', trim: '#1b5e20' }
+    ];
+
     let currentTab = 'rooms';
     function openShop(tab = 'rooms') {
       currentTab = tab;
@@ -380,7 +736,6 @@
     function updateHud() {
       document.getElementById('uiCoins').innerText = save.coins;
       document.getElementById('uiPoints').innerText = save.points;
-
       const comboEl = document.getElementById('uiCombo');
       if (comboCount >= 2) {
         comboEl.style.display = 'inline-block';
@@ -388,7 +743,6 @@
       } else {
         comboEl.style.display = 'none';
       }
-
       const stObj = CONFIG.stages[save.stage - 1] || CONFIG.stages[2];
       const prevGoal = save.stage > 1 ? CONFIG.stages[save.stage - 2].goal : 0;
       const pct = Math.min(100, Math.max(0, ((save.points - prevGoal) / (stObj.goal - prevGoal)) * 100));
@@ -396,15 +750,11 @@
       document.getElementById('stageGoalText').innerText = `${save.points} / ${stObj.goal} Pkt`;
       document.getElementById('stageProgFill').style.width = pct + '%';
       document.getElementById('stageUnlockHint').innerText = stObj.nextHint;
-
       const fPct = feverTimer > 0 ? (feverTimer / 1200) * 100 : feverEnergy;
       document.getElementById('feverFill').style.width = Math.min(100, fPct) + '%';
       document.getElementById('feverLabel').innerText = feverTimer > 0 ? '🔥 RUSH AKTIV!' : '⚡ RUSH-METER';
     }
 
-    // =========================================================================
-    // 5. التحكم، التحضير الذكي حسب الطلب، ومنطق العمال والزبائن
-    // =========================================================================
     const keys = {}; let dragging = false;
     window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
     window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
@@ -499,12 +849,10 @@
       if (!moved && !stepTo(player, player.tx, player.ty, pSpd)) moved = true;
       if (moved) player.walk += 0.25;
 
-      // حدود الحركة المنطقية حسب الغرف المفتوحة
       const maxX = save.builtVipRoom ? 1000 : (save.builtRoom2 ? 830 : 645);
       player.x = Math.max(45, Math.min(maxX, player.x));
       player.y = Math.max(115, Math.min(575, player.y));
 
-      // التحضير الذكي حسب الطلب الفعلي فقط
       [['pizza', CONFIG.pizzaCookTime, true],
        ['coffee', CONFIG.coffeeCookTime, save.builtCoffee],
        ['ice', CONFIG.iceCookTime, save.builtIce],
@@ -524,7 +872,6 @@
         }
       });
 
-      // سلة المهملات وحوض الغسيل والكاشير
       if (Math.hypot(player.x - stations.trash.x, player.y - stations.trash.y) < 52 && player.stack.some(i => i !== 'dirty')) {
         player.stack = player.stack.filter(i => i === 'dirty');
         addFloat(stations.trash.x, stations.trash.y - 30, 'Gelöscht! 🗑️', '#d84315');
@@ -543,7 +890,6 @@
         persist(); updateHud();
       }
 
-      // صندوق الهدايا المفاجئ (Mystery Box)
       if (mysteryBox.active) {
         mysteryBox.timer--;
         if (mysteryBox.timer <= 0) mysteryBox.active = false;
@@ -554,7 +900,7 @@
             save.coins += bonus;
             addFloat(mysteryBox.x, mysteryBox.y - 25, `🎁 +${bonus} € Bonus!`, '#ff6f00');
           } else {
-            player.turboTimer = 900; // 15 ثانية سرعة خارقة
+            player.turboTimer = 900;
             addFloat(mysteryBox.x, mysteryBox.y - 25, '⚡ TURBO-TEMPO (15s)!', '#ffd600');
           }
           playSound(920, 'triangle', 0.25);
@@ -562,7 +908,6 @@
         }
       }
 
-      // عاملة التنظيف الباندا Bubu (تجمع الصحون المتسخة فقط)
       if (save.hiredBubu) {
         const dirtyT = tables.find((t, i) => save.tablesUnlocked[i] && t.dirty);
         if (dirtyT && workers.bubu.stack.length < wCap) {
@@ -581,19 +926,17 @@
         }
       }
 
-      // عمال الماكينات (قطط البيتزا 2 + عمال القهوة والآيس كريم والعصير)
       if (save.hiredTutu)   runMachineWorker(workers.tutu, 'pizza', wSpd, wCap);
       if (save.hiredHunter) runMachineWorker(workers.hunter, 'pizza', wSpd, wCap);
       if (save.hiredCoffee && save.builtCoffee) runMachineWorker(workers.coffee, 'coffee', wSpd, wCap);
       if (save.hiredIce && save.builtIce)       runMachineWorker(workers.ice, 'ice', wSpd, wCap);
       if (save.hiredJuice && save.builtJuice)   runMachineWorker(workers.juice, 'juice', wSpd, wCap);
 
-      // تدفق الزبائن المتنوعين
       spawnTick++;
       const spawnRate = feverTimer > 0 ? 110 : (save.stage === 1 ? 165 : (save.stage === 2 ? 140 : 125));
       if (spawnTick > spawnRate && queue.length < 5) {
         spawnTick = 0;
-        let menu = ['pizza', 'pizza']; // البيتزا الأكثر طلباً
+        let menu = ['pizza', 'pizza'];
         if (save.builtCoffee) menu.push('coffee');
         if (save.builtIce)    menu.push('ice');
         if (save.builtJuice)  menu.push('juice');
@@ -603,18 +946,13 @@
         const hairs  = ['#ffd54f', '#4e342e', '#212121', '#d84315', '#8d6e63', '#546e7a'];
         const skins  = ['#ffccbc', '#ffe0b2', '#d7ccc8', '#f5cba7'];
         queue.push({
-          x: 425, y: 620,
-          order: ord,
-          isVip: isVip,
+          x: 425, y: 620, order: ord, isVip: isVip,
           shirt: isVip ? '#311b92' : shirts[Math.floor(Math.random() * shirts.length)],
           hair: hairs[Math.floor(Math.random() * hairs.length)],
           skin: skins[Math.floor(Math.random() * skins.length)],
           hasGlasses: Math.random() < 0.3,
           hasHat: !isVip && Math.random() < 0.25,
-          patience: 100,
-          state: 'queue',
-          eatTime: 0,
-          walk: 0
+          patience: 100, state: 'queue', eatTime: 0, walk: 0
         });
       }
 
@@ -685,7 +1023,7 @@
               if (feverTimer === 0) {
                 feverEnergy = Math.min(100, feverEnergy + 14);
                 if (feverEnergy >= 100) {
-                  feverTimer = 1200; // 20 ثانية Rush Mode
+                  feverTimer = 1200;
                   addFloat(480, 220, '🔥 RUSH-MODUS AKTIV (2x)! 🔥', '#ff6f00');
                   playSound(880, 'triangle', 0.3);
                 }
@@ -695,7 +1033,7 @@
               if (mysteryBox.servedCounter >= 7 && !mysteryBox.active) {
                 mysteryBox.servedCounter = 0;
                 mysteryBox.active = true;
-                mysteryBox.timer = 720; // 12 ثانية لالتقاط الصندوق
+                mysteryBox.timer = 720;
               }
 
               persist(); updateHud(); checkStageProgress();
@@ -704,9 +1042,6 @@
         }
       });
     }
-    // =========================================================================
-    // 6. الرسومات الواقعية 2.5D للغرف والماكينات والشخصيات
-    // =========================================================================
     function draw3DBox(x, y, w, h, depth, topCol, frontCol, sideCol) {
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath(); ctx.ellipse(x + 4, y + h/2 + 6, w * 0.55, h * 0.25, 0, 0, Math.PI * 2); ctx.fill();
@@ -777,394 +1112,311 @@
       ctx.fillStyle = '#37474f'; ctx.fillRect(x - 11, y - 15, 22, 6);
       if (timer > 0) {
         ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
-        ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
-      }
-      if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍦', x, y + 17); }
-    }
-
-    function drawJuiceMachine(x, y, stock, timer) {
-      draw3DBox(x, y + 15, 74, 30, 14, '#c8e6c9', '#2e7d32', '#1b5e20');
-      draw3DBox(x, y - 10, 50, 34, 11, '#e8f5e9', '#a5d6a7', '#66bb6a');
-      // قبة زجاجية مليئة بالبرتقال
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-      ctx.beginPath(); ctx.arc(x, y - 28, 16, Math.PI, 0); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ff9800';
-      ctx.beginPath(); ctx.arc(x - 5, y - 31, 5, 0, Math.PI*2); ctx.arc(x + 5, y - 31, 5, 0, Math.PI*2); ctx.arc(x, y - 36, 5, 0, Math.PI*2); ctx.fill();
-      if (timer > 0) {
-        ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
-        ctx.fillStyle = '#76ff03'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
-      }
-      if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍹', x, y + 17); }
-    }
-
-    // رسم الشخصيات: باندا Bubu (الوحيدة باسم)، قطط البيتزا على قدمين (بدون أسماء)، والبشر المتنوعين (بدون أسماء)
-    function drawCharacter(opts) {
-      const { x, y, walk, stack, species, shirt, skin, hair, hat, trim, showName, isVip, hasGlasses, hasHat, mood } = opts;
-      const sw = Math.sin(walk) * 5;
-
-      // ظل دائري
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.beginPath(); ctx.ellipse(x, y + 25, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-      // ذيل القط للقطط فقط (Tutu & Hunter)
-      if (species === 'cat') {
-        const tailWag = Math.sin(animTick * 0.18 + x) * 5;
-        ctx.strokeStyle = furColor = shirt === '#ff9800' ? '#e65100' : '#ff7043';
-        ctx.lineWidth = 4; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(x - 10, y + 6);
-        ctx.quadraticCurveTo(x - 24, y + tailWag, x - 22, y - 10 + tailWag);
-        ctx.stroke();
-      }
-
-      // الأرجل على قدمين
-      ctx.fillStyle = species === 'panda' ? '#212121' : (species === 'cat' ? (shirt === '#ff9800' ? '#f57c00' : '#ff8a65') : '#263238');
-      ctx.fillRect(x - 10, y + 9 + sw * 0.5, 8, 14);
-      ctx.fillRect(x + 2, y + 9 - sw * 0.5, 8, 14);
-
-      // الجسم والملابس
-      ctx.fillStyle = shirt;
-      ctx.beginPath(); ctx.roundRect(x - 13, y - 11, 26, 22, 6); ctx.fill();
-      ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5; ctx.stroke();
-      if (trim) {
-        ctx.fillStyle = trim;
-        ctx.fillRect(x - 3, y - 10, 6, 20);
-      }
-
-      // الأذرع
-      const armCol = species === 'panda' ? '#212121' : skin;
-      ctx.fillStyle = armCol;
-      if (stack && stack.length > 0) {
-        ctx.fillRect(x - 18, y - 22, 6, 14);
-        ctx.fillRect(x + 12, y - 22, 6, 14);
-      } else {
-        ctx.fillRect(x - 18, y - 8 - sw * 0.6, 6, 14);
-        ctx.fillRect(x + 12, y - 8 + sw * 0.6, 6, 14);
-      }
-
-      // الرأس
-      ctx.fillStyle = skin;
-      ctx.beginPath(); ctx.roundRect(x - 12, y - 33, 24, 22, 8); ctx.fill(); ctx.stroke();
-
-      // تفاصيل الوجه حسب النوع
-      if (species === 'panda') {
-        // آذان الباندا السوداء
-        ctx.fillStyle = '#212121';
-        ctx.beginPath(); ctx.arc(x - 10, y - 34, 5.5, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(x + 10, y - 34, 5.5, 0, Math.PI*2); ctx.fill();
-        // بقع العيون السوداء
-        ctx.beginPath(); ctx.ellipse(x - 5, y - 22, 4, 5, -0.2, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(x + 5, y - 22, 4, 5, 0.2, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(x - 6, y - 23, 2, 2); ctx.fillRect(x + 4, y - 23, 2, 2);
-      } else if (species === 'cat') {
-        // آذان القط المثلثة وشوارب
-        ctx.fillStyle = skin;
-        ctx.beginPath(); ctx.moveTo(x - 12, y - 30); ctx.lineTo(x - 14, y - 41); ctx.lineTo(x - 4, y - 33); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x + 12, y - 30); ctx.lineTo(x + 14, y - 41); ctx.lineTo(x + 4, y - 33); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#111';
-        ctx.fillRect(x - 6, y - 23, 3, 4); ctx.fillRect(x + 3, y - 23, 3, 4);
-        ctx.fillStyle = '#ff5252';
-        ctx.beginPath(); ctx.arc(x, y - 18, 2.2, 0, Math.PI*2); ctx.fill();
-      } else {
-        // البشر (شعر، عيون، نظارات، قبعات، أو تاج VIP)
-        if (!hat && !hasHat) {
-          ctx.fillStyle = hair;
-          ctx.fillRect(x - 12, y - 35, 24, 6);
-        }
-        ctx.fillStyle = '#111';
-        ctx.fillRect(x - 6, y - 23, 3, 4); ctx.fillRect(x + 3, y - 23, 3, 4);
-        if (hasGlasses) {
-          ctx.fillStyle = '#111';
-          ctx.fillRect(x - 9, y - 24, 7, 5); ctx.fillRect(x + 2, y - 24, 7, 5);
-          ctx.fillRect(x - 2, y - 22, 4, 2);
-        }
-        if (hasHat) {
-          ctx.fillStyle = '#d84315';
-          ctx.fillRect(x - 13, y - 35, 26, 5);
-          ctx.fillRect(x - 9, y - 41, 18, 6);
-        }
-        if (isVip) {
-          ctx.fillStyle = '#ffd600';
-          ctx.beginPath();
-          ctx.moveTo(x - 9, y - 34); ctx.lineTo(x - 9, y - 43); ctx.lineTo(x - 4, y - 38);
-          ctx.lineTo(x, y - 45); ctx.lineTo(x + 4, y - 38); ctx.lineTo(x + 9, y - 43); ctx.lineTo(x + 9, y - 34);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-      }
-
-      // قبعة الشيف للطاقم
-      if (hat) {
-        ctx.fillStyle = hat;
-        ctx.beginPath(); ctx.arc(x, y - 40, 10, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-        ctx.fillRect(x - 9, y - 37, 18, 5);
-      }
-
-      // الاسم يظهر فقط للباندا Bubu حسب طلبك!
-      if (showName) {
-        const topOffset = (stack && stack.length > 0) ? -44 - (stack.length * 15) : -46;
-        ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#111';
-        ctx.fillText(showName, x, y + topOffset);
-      }
-
-      if (mood) { ctx.font = '16px Arial'; ctx.fillText(mood, x + 23, y - 28); }
-
-      if (stack) {
-        stack.forEach((item, idx) => {
-          ctx.font = '21px Arial'; ctx.textAlign = 'center';
-          const icon = item === 'pizza' ? '🍕' : (item === 'coffee' ? '☕' : (item === 'ice' ? '🍦' : (item === 'juice' ? '🍹' : '🍽️')));
-          ctx.fillText(icon, x, y - 25 - (idx * 15));
-        });
-      }
-    }
-
-    function drawAll() {
-      ctx.clearRect(0, 0, 1040, 620);
-
-      // توهج ذهبي خفيف أثناء وضع Rush Mode
-      if (feverTimer > 0) {
-        ctx.fillStyle = 'rgba(255, 214, 0, 0.14)';
-        ctx.fillRect(0, 0, 1040, 620);
-      }
-
-      // الجدار الخلفي 2.5D
-      ctx.fillStyle = '#4e342e';
-      ctx.fillRect(0, 0, 1040, 96);
-      ctx.fillStyle = '#795548';
-      ctx.fillRect(0, 82, 1040, 14);
-
-      // لوحة قائمة الطعام والأسعار على الجدار
-      ctx.fillStyle = '#263238'; ctx.fillRect(465, 22, 145, 50);
-      ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2; ctx.strokeRect(465, 22, 145, 50);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
-      ctx.fillText('🍕 26€ | ☕ 18€', 537, 42);
-      ctx.fillText('🍦 22€ | 🍹 28€', 537, 60);
-
-      // 1. أرضية المطبخ (اليسار: 0 -> 320)
-      for (let y = 96; y < 620; y += 44) {
-        for (let x = 0; x < 320; x += 44) {
-          ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#f5ebe0' : '#e3d5ca';
-          ctx.fillRect(x, y, 44, 44);
-        }
-      }
-
-      // 2. أرضية الصالة الرئيسية (320 -> 660)
-      for (let y = 96; y < 620; y += 44) {
-        for (let x = 320; x < 660; x += 44) {
-          ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#faeedc' : '#f0dec2';
-          ctx.fillRect(x, y, 44, 44);
-        }
-      }
-
-      // 3. الغرفة الثانية (660 -> 850)
-      if (save.builtRoom2) {
-        for (let y = 96; y < 620; y += 44) {
-          for (let x = 660; x < 850; x += 44) {
-            ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#e8f5e9' : '#dcedc8';
-            ctx.fillRect(x, y, 44, 44);
-          }
-        }
-        draw3DBox(660, 140, 12, 85, 10, '#a1887f', '#6d4c41', '#4e342e');
-        draw3DBox(660, 500, 12, 220, 10, '#a1887f', '#6d4c41', '#4e342e');
-      } else {
-        ctx.fillStyle = 'rgba(30, 22, 18, 0.78)';
-        ctx.fillRect(660, 96, 190, 524);
-        ctx.fillStyle = '#ffe0b2'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
-        ctx.fillText('🔒 Raum 2', 755, 300);
-        ctx.font = '12px Arial'; ctx.fillText('(Ab Phase 2 im Shop)', 755, 322);
-      }
-
-      // 4. قسم VIP الفاخر (850 -> 1040)
-      if (save.builtVipRoom) {
-        for (let y = 96; y < 620; y += 44) {
-          for (let x = 850; x < 1040; x += 44) {
-            ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#ede7f6' : '#d1c4e9';
-            ctx.fillRect(x, y, 44, 44);
-          }
-        }
-        // سجادة VIP حمراء
-        ctx.fillStyle = 'rgba(183, 28, 28, 0.18)';
-        ctx.fillRect(875, 130, 140, 440);
-        draw3DBox(850, 140, 12, 85, 10, '#ffd54f', '#ff8f00', '#e65100');
-        draw3DBox(850, 500, 12, 220, 10, '#ffd54f', '#ff8f00', '#e65100');
-      } else {
-        ctx.fillStyle = 'rgba(20, 14, 28, 0.85)';
-        ctx.fillRect(850, 96, 190, 524);
-        ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
-        ctx.fillText('👑 VIP-Lounge', 945, 300);
-        ctx.font = '12px Arial'; ctx.fillText('(Ab Phase 3 im Shop)', 945, 322);
-      }
-
-      // سجادة الترحيب عند المدخل
-      ctx.fillStyle = '#b71c1c';
-      ctx.beginPath(); ctx.roundRect(390, 575, 70, 40, 8); ctx.fill();
-      ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.stroke();
-
-      // =====================================================================
-      // منطقة الفاصل المنطقية: كاونتر الخدمة والكاشير منذ البداية
-      // =====================================================================
-      draw3DBox(320, 165, 22, 135, 14, '#d7ccc8', '#8d6e63', '#5d4037');
-      draw3DBox(320, 485, 22, 250, 14, '#d7ccc8', '#8d6e63', '#5d4037');
-
-      // جهاز الكاشير المجسم (POS Register) على الكاونتر العلوي
-      draw3DBox(320, 195, 28, 26, 10, '#455a64', '#263238', '#111');
-      ctx.fillStyle = '#00e676'; ctx.fillRect(312, 186, 16, 9);
-
-      // سجادة الدفع أمام الكاشير
-      ctx.fillStyle = 'rgba(0, 200, 83, 0.22)';
-      ctx.beginPath(); ctx.roundRect(cashRegister.x - 24, cashRegister.y - 26, 56, 52, 10); ctx.fill();
-      ctx.strokeStyle = '#00c853'; ctx.lineWidth = 2; ctx.stroke();
-      if (cashRegister.money > 0) {
-        const bounce = Math.sin(animTick * 0.16) * 4;
-        ctx.fillStyle = '#1b5e20'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
-        ctx.fillText(`💰${cashRegister.money}€`, cashRegister.x + 4, cashRegister.y + 5 + bounce);
-      }
-
-      // رسم الماكينات الواقعية
-      drawPizzaOven(stations.pizza.x, stations.pizza.y, stations.pizza.stock, stations.pizza.timer);
-      if (save.builtCoffee) drawCoffeeMachine(stations.coffee.x, stations.coffee.y, stations.coffee.stock, stations.coffee.timer);
-      if (save.builtIce)    drawIceMachine(stations.ice.x, stations.ice.y, stations.ice.stock, stations.ice.timer);
-      if (save.builtJuice)  drawJuiceMachine(stations.juice.x, stations.juice.y, stations.juice.stock, stations.juice.timer);
-
-      // سلة المهملات وحوض الغسيل
-      draw3DBox(stations.trash.x, stations.trash.y, 42, 44, 11, '#66bb6a', '#2e7d32', '#1b5e20');
-      ctx.font = '21px Arial'; ctx.textAlign = 'center'; ctx.fillText('🗑️', stations.trash.x, stations.trash.y + 8);
-
-      draw3DBox(stations.sink.x, stations.sink.y, 58, 50, 13, '#4fc3f7', '#0288d1', '#01579b');
-      ctx.font = '23px Arial'; ctx.fillText('🧼', stations.sink.x, stations.sink.y + 8);
-
-      // صندوق الهدايا المفاجئ (Mystery Box)
-      if (mysteryBox.active) {
-        const mbBounce = Math.sin(animTick * 0.2) * 5;
-        ctx.fillStyle = 'rgba(255, 214, 0, 0.35)';
-        ctx.beginPath(); ctx.arc(mysteryBox.x, mysteryBox.y, 26, 0, Math.PI*2); ctx.fill();
-        ctx.font = '28px Arial'; ctx.fillText('🎁', mysteryBox.x, mysteryBox.y + 9 + mbBounce);
-      }
-
-      // الطاولات
-      tables.forEach((t, idx) => {
-        if (!save.tablesUnlocked[idx]) return;
-        const isVipT = t.room === 3;
-        ctx.fillStyle = 'rgba(0,0,0,0.22)';
-        ctx.beginPath(); ctx.ellipse(t.x + 3, t.y + 12, 33, 23, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isVipT ? '#ffb300' : '#4e342e';
-        ctx.beginPath(); ctx.ellipse(t.x, t.y + 6, 31, 22, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isVipT ? '#fffde7' : '#ffffff';
-        ctx.beginPath(); ctx.ellipse(t.x, t.y, 31, 22, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = isVipT ? '#ffd600' : '#d32f2f'; ctx.lineWidth = 3; ctx.stroke();
-
-        draw3DBox(t.x + 38, t.y, 19, 23, 8, isVipT ? '#ffd54f' : '#bcaaa4', isVipT ? '#7b1fa2' : '#8d6e63', '#4a148c');
-
-        if (t.dirty) { ctx.font = '22px Arial'; ctx.fillText('🍽️', t.x, t.y + 7); }
-        if (t.guest) {
-          const g = t.guest;
-          const mood = g.patience > 60 ? '😊' : (g.patience > 25 ? '😐' : '😡');
-          drawCharacter({
-            x: g.x, y: g.y, walk: g.walk, stack: null, species: 'human',
-            shirt: g.shirt, skin: g.skin, hair: g.hair, isVip: g.isVip,
-            hasGlasses: g.hasGlasses, hasHat: g.hasHat, mood: mood
-          });
-          if (g.state === 'waiting') {
-            ctx.fillStyle = '#333'; ctx.fillRect(g.x - 18, g.y - 54, 36, 5);
-            ctx.fillStyle = g.patience > 35 ? '#00e676' : '#ff1744';
-            ctx.fillRect(g.x - 18, g.y - 54, 36 * (g.patience / 100), 5);
-            const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : (g.order === 'ice' ? '🍦' : '🍹'));
-            ctx.font = '21px Arial'; ctx.fillText(icon, t.x, t.y + 7);
-          } else if (g.state === 'eating') {
-            const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : (g.order === 'ice' ? '🍦' : '🍹'));
-            ctx.font = '21px Arial'; ctx.fillText(icon, t.x, t.y + 7);
-          }
-        }
-      });
-
-      // طابور الزبائن
-      queue.forEach(g => {
-        const mood = g.patience > 60 ? '😊' : (g.patience > 25 ? '😐' : '😡');
-        drawCharacter({
-          x: g.x, y: g.y, walk: g.walk, stack: null, species: 'human',
-          shirt: g.shirt, skin: g.skin, hair: g.hair, isVip: g.isVip,
-          hasGlasses: g.hasGlasses, hasHat: g.hasHat, mood: mood
-        });
-        ctx.fillStyle = '#333'; ctx.fillRect(g.x - 16, g.y - 50, 32, 4);
-        ctx.fillStyle = g.patience > 35 ? '#00e676' : '#ff1744';
-        ctx.fillRect(g.x - 16, g.y - 50, 32 * (g.patience / 100), 4);
-      });
-
-      // 1. عاملة التنظيف Bubu (باندا على قدمين - الوحيدة باسم)
-      if (save.hiredBubu) {
-        drawCharacter({
-          x: workers.bubu.x, y: workers.bubu.y, walk: workers.bubu.walk, stack: workers.bubu.stack,
-          species: 'panda', shirt: '#0288d1', skin: '#ffffff', showName: 'Bubu', mood: '🧹'
-        });
-      }
-
-      // 2. موظفا البيتزا (عدد 2 - قطان على قدمين بزي طهاة وبدون أسماء)
-      if (save.hiredTutu) {
-        drawCharacter({
-          x: workers.tutu.x, y: workers.tutu.y, walk: workers.tutu.walk, stack: workers.tutu.stack,
-          species: 'cat', shirt: '#ff7043', skin: '#ffccbc', hat: '#ffffff', trim: '#d32f2f'
-        });
-      }
-      if (save.hiredHunter) {
-        drawCharacter({
-          x: workers.hunter.x, y: workers.hunter.y, walk: workers.hunter.walk, stack: workers.hunter.stack,
-          species: 'cat', shirt: '#ff9800', skin: '#ffe0b2', hat: '#ffffff', trim: '#e65100'
-        });
-      }
-
-      // 3. عمال باقي الماكينات (بشر بأزياء عمل وبدون أسماء)
-      if (save.hiredCoffee && save.builtCoffee) {
-        drawCharacter({
-          x: workers.coffee.x, y: workers.coffee.y, walk: workers.coffee.walk, stack: workers.coffee.stack,
-          species: 'human', shirt: '#5d4037', skin: '#ffe0b2', hair: '#3e2723', trim: '#d7ccc8'
-        });
-      }
-      if (save.hiredIce && save.builtIce) {
-        drawCharacter({
-          x: workers.ice.x, y: workers.ice.y, walk: workers.ice.walk, stack: workers.ice.stack,
-          species: 'human', shirt: '#f06292', skin: '#ffccbc', hair: '#ffd54f', trim: '#ffffff'
-        });
-      }
-      if (save.hiredJuice && save.builtJuice) {
-        drawCharacter({
-          x: workers.juice.x, y: workers.juice.y, walk: workers.juice.walk, stack: workers.juice.stack,
-          species: 'human', shirt: '#43a047', skin: '#ffe0b2', hair: '#4e342e', trim: '#ffeb3b'
-        });
-      }
-
-      // 4. شخصيتك (بشري بالزي المختار من المتجر وبدون اسم)
-      const activeOutfit = OUTFITS.find(o => o.id === save.outfit) || OUTFITS[0];
-      drawCharacter({
-        x: player.x, y: player.y, walk: player.walk, stack: player.stack,
-        species: 'human', shirt: activeOutfit.shirt, skin: '#ffccbc',
-        hat: activeOutfit.hat, trim: activeOutfit.trim,
-        mood: player.turboTimer > 0 ? '⚡' : null
-      });
-
-      // النصوص العائمة وقصاصات الاحتفال
-      for (let i = floats.length - 1; i >= 0; i--) {
-        const f = floats[i]; f.y -= 0.7; f.life--;
-        ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = f.col;
-        ctx.fillText(f.txt, f.x, f.y);
-        if (f.life <= 0) floats.splice(i, 1);
-      }
-
-      confetti.forEach(c => {
-        c.x += c.vx; c.y += c.vy;
-        if (c.y > canvas.height) c.y = -10;
-        ctx.fillStyle = c.col;
-        ctx.fillRect(c.x, c.y, c.size, c.size * 0.6);
-      });
-    }
-
-    function mainLoop() {
-      updateAll();
-      drawAll();
-      requestAnimationFrame(mainLoop);
-    }
-
-    updateHud();
-    mainLoop();
-  </script>
-</body>
-</html>
+        ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 26, y + 3
+Use code with caution.
+3, 52 * timer, 6);
+}
+if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍦', x, y + 17); }
+}
+function drawJuiceMachine(x, y, stock, timer) {
+draw3DBox(x, y + 15, 74, 30, 14, '#c8e6c9', '#2e7d32', '#1b5e20');
+draw3DBox(x, y - 10, 50, 34, 11, '#e8f5e9', '#a5d6a7', '#66bb6a');
+ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+ctx.beginPath(); ctx.arc(x, y - 28, 16, Math.PI, 0); ctx.fill(); ctx.stroke();
+ctx.fillStyle = '#ff9800';
+ctx.beginPath(); ctx.arc(x - 5, y - 31, 5, 0, Math.PI2); ctx.arc(x + 5, y - 31, 5, 0, Math.PI2); ctx.arc(x, y - 36, 5, 0, Math.PI*2); ctx.fill();
+if (timer > 0) {
+ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
+ctx.fillStyle = '#76ff03'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
+}
+if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍹', x, y + 17); }
+}
+function drawCharacter(opts) {
+const { x, y, walk, stack, species, shirt, skin, hair, hat, trim, showName, isVip, hasGlasses, hasHat, mood } = opts;
+const sw = Math.sin(walk) * 5;
+ctx.fillStyle = 'rgba(0,0,0,0.25)';
+ctx.beginPath(); ctx.ellipse(x, y + 25, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+if (species === 'cat') {
+const tailWag = Math.sin(animTick * 0.18 + x) * 5;
+ctx.strokeStyle = shirt === '#ff9800' ? '#e65100' : '#ff7043';
+ctx.lineWidth = 4; ctx.lineCap = 'round';
+ctx.beginPath();
+ctx.moveTo(x - 10, y + 6);
+ctx.quadraticCurveTo(x - 24, y + tailWag, x - 22, y - 10 + tailWag);
+ctx.stroke();
+}
+ctx.fillStyle = species === 'panda' ? '#212121' : (species === 'cat' ? (shirt === '#ff9800' ? '#f57c00' : '#ff8a65') : '#263238');
+ctx.fillRect(x - 10, y + 9 + sw * 0.5, 8, 14);
+ctx.fillRect(x + 2, y + 9 - sw * 0.5, 8, 14);
+ctx.fillStyle = shirt;
+ctx.beginPath(); ctx.roundRect(x - 13, y - 11, 26, 22, 6); ctx.fill();
+ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5; ctx.stroke();
+if (trim) {
+ctx.fillStyle = trim;
+ctx.fillRect(x - 3, y - 10, 6, 20);
+}
+const armCol = species === 'panda' ? '#212121' : skin;
+ctx.fillStyle = armCol;
+if (stack && stack.length > 0) {
+ctx.fillRect(x - 18, y - 22, 6, 14);
+ctx.fillRect(x + 12, y - 22, 6, 14);
+} else {
+ctx.fillRect(x - 18, y - 8 - sw * 0.6, 6, 14);
+ctx.fillRect(x + 12, y - 8 + sw * 0.6, 6, 14);
+}
+ctx.fillStyle = skin;
+ctx.beginPath(); ctx.roundRect(x - 12, y - 33, 24, 22, 8); ctx.fill(); ctx.stroke();
+if (species === 'panda') {
+ctx.fillStyle = '#212121';
+ctx.beginPath(); ctx.arc(x - 10, y - 34, 5.5, 0, Math.PI2); ctx.fill();
+ctx.beginPath(); ctx.arc(x + 10, y - 34, 5.5, 0, Math.PI2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(x - 5, y - 22, 4, 5, -0.2, 0, Math.PI2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(x + 5, y - 22, 4, 5, 0.2, 0, Math.PI2); ctx.fill();
+ctx.fillStyle = '#fff';
+ctx.fillRect(x - 6, y - 23, 2, 2); ctx.fillRect(x + 4, y - 23, 2, 2);
+} else if (species === 'cat') {
+ctx.fillStyle = skin;
+ctx.beginPath(); ctx.moveTo(x - 12, y - 30); ctx.lineTo(x - 14, y - 41); ctx.lineTo(x - 4, y - 33); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(x + 12, y - 30); ctx.lineTo(x + 14, y - 41); ctx.lineTo(x + 4, y - 33); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = '#111';
+ctx.fillRect(x - 6, y - 23, 3, 4); ctx.fillRect(x + 3, y - 23, 3, 4);
+ctx.fillStyle = '#ff5252';
+ctx.beginPath(); ctx.arc(x, y - 18, 2.2, 0, Math.PI*2); ctx.fill();
+} else {
+if (!hat && !hasHat) {
+ctx.fillStyle = hair;
+ctx.fillRect(x - 12, y - 35, 24, 6);
+}
+ctx.fillStyle = '#111';
+ctx.fillRect(x - 6, y - 23, 3, 4); ctx.fillRect(x + 3, y - 23, 3, 4);
+if (hasGlasses) {
+ctx.fillStyle = '#111';
+ctx.fillRect(x - 9, y - 24, 7, 5); ctx.fillRect(x + 2, y - 24, 7, 5);
+ctx.fillRect(x - 2, y - 22, 4, 2);
+}
+if (hasHat) {
+ctx.fillStyle = '#d84315';
+ctx.fillRect(x - 13, y - 35, 26, 5);
+ctx.fillRect(x - 9, y - 41, 18, 6);
+}
+if (isVip) {
+ctx.fillStyle = '#ffd600';
+ctx.beginPath();
+ctx.moveTo(x - 9, y - 34); ctx.lineTo(x - 9, y - 43); ctx.lineTo(x - 4, y - 38);
+ctx.lineTo(x, y - 45); ctx.lineTo(x + 4, y - 38); ctx.lineTo(x + 9, y - 43); ctx.lineTo(x + 9, y - 34);
+ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+}
+if (hat) {
+ctx.fillStyle = hat;
+ctx.beginPath(); ctx.arc(x, y - 40, 10, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+ctx.fillRect(x - 9, y - 37, 18, 5);
+}
+if (showName) {
+const topOffset = (stack && stack.length > 0) ? -44 - (stack.length * 15) : -46;
+ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#111';
+ctx.fillText(showName, x, y + topOffset);
+}
+if (mood) { ctx.font = '16px Arial'; ctx.fillText(mood, x + 23, y - 28); }
+if (stack) {
+stack.forEach((item, idx) => {
+ctx.font = '21px Arial'; ctx.textAlign = 'center';
+const icon = item === 'pizza' ? '🍕' : (item === 'coffee' ? '☕' : (item === 'ice' ? '🍦' : (item === 'juice' ? '🍹' : '🍽️')));
+ctx.fillText(icon, x, y - 25 - (idx * 15));
+});
+}
+}
+function drawAll() {
+ctx.clearRect(0, 0, 1040, 620);
+if (feverTimer > 0) {
+ctx.fillStyle = 'rgba(255, 214, 0, 0.14)';
+ctx.fillRect(0, 0, 1040, 620);
+}
+ctx.fillStyle = '#4e342e';
+ctx.fillRect(0, 0, 1040, 96);
+ctx.fillStyle = '#795548';
+ctx.fillRect(0, 82, 1040, 14);
+ctx.fillStyle = '#263238'; ctx.fillRect(465, 22, 145, 50);
+ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2; ctx.strokeRect(465, 22, 145, 50);
+ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
+ctx.fillText('🍕 26€ | ☕ 18€', 537, 42);
+ctx.fillText('🍦 22€ | 🍹 28€', 537, 60);
+for (let y = 96; y < 620; y += 44) {
+for (let x = 0; x < 320; x += 44) {
+ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#f5ebe0' : '#e3d5ca';
+ctx.fillRect(x, y, 44, 44);
+}
+}
+for (let y = 96; y < 620; y += 44) {
+for (let x = 320; x < 660; x += 44) {
+ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#faeedc' : '#f0dec2';
+ctx.fillRect(x, y, 44, 44);
+}
+}
+if (save.builtRoom2) {
+for (let y = 96; y < 620; y += 44) {
+for (let x = 660; x < 850; x += 44) {
+ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#e8f5e9' : '#dcedc8';
+ctx.fillRect(x, y, 44, 44);
+}
+}
+draw3DBox(660, 140, 12, 85, 10, '#a1887f', '#6d4c41', '#4e342e');
+draw3DBox(660, 500, 12, 220, 10, '#a1887f', '#6d4c41', '#4e342e');
+} else {
+ctx.fillStyle = 'rgba(30, 22, 18, 0.78)';
+ctx.fillRect(660, 96, 190, 524);
+ctx.fillStyle = '#ffe0b2'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+ctx.fillText('🔒 Raum 2', 755, 300);
+ctx.font = '12px Arial'; ctx.fillText('(Ab Phase 2 im Shop)', 755, 322);
+}
+if (save.builtVipRoom) {
+for (let y = 96; y < 620; y += 44) {
+for (let x = 850; x < 1040; x += 44) {
+ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#ede7f6' : '#d1c4e9';
+ctx.fillRect(x, y, 44, 44);
+}
+}
+ctx.fillStyle = 'rgba(183, 28, 28, 0.18)';
+ctx.fillRect(875, 130, 140, 440);
+draw3DBox(850, 140, 12, 85, 10, '#ffd54f', '#ff8f00', '#e65100');
+draw3DBox(850, 500, 12, 220, 10, '#ffd54f', '#ff8f00', '#e65100');
+} else {
+ctx.fillStyle = 'rgba(20, 14, 28, 0.85)';
+ctx.fillRect(850, 96, 190, 524);
+ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+ctx.fillText('👑 VIP-Lounge', 945, 300);
+ctx.font = '12px Arial'; ctx.fillText('(Ab Phase 3 im Shop)', 945, 322);
+}
+ctx.fillStyle = '#b71c1c';
+ctx.beginPath(); ctx.roundRect(390, 575, 70, 40, 8); ctx.fill();
+ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.stroke();
+draw3DBox(320, 165, 22, 135, 14, '#d7ccc8', '#8d6e63', '#5d4037');
+draw3DBox(320, 485, 22, 250, 14, '#d7ccc8', '#8d6e63', '#5d4037');
+draw3DBox(320, 195, 28, 26, 10, '#455a64', '#263238', '#111');
+ctx.fillStyle = '#00e676'; ctx.fillRect(312, 186, 16, 9);
+ctx.fillStyle = 'rgba(0, 200, 83, 0.22)';
+ctx.beginPath(); ctx.roundRect(cashRegister.x - 24, cashRegister.y - 26, 56, 52, 10); ctx.fill();
+ctx.strokeStyle = '#00c853'; ctx.lineWidth = 2; ctx.stroke();
+if (cashRegister.money > 0) {
+const bounce = Math.sin(animTick * 0.16) * 4;
+ctx.fillStyle = '#1b5e20'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+ctx.fillText(💰${cashRegister.money}€, cashRegister.x + 4, cashRegister.y + 5 + bounce);
+}
+drawPizzaOven(stations.pizza.x, stations.pizza.y, stations.pizza.stock, stations.pizza.timer);
+if (save.builtCoffee) drawCoffeeMachine(stations.coffee.x, stations.coffee.y, stations.coffee.stock, stations.coffee.timer);
+if (save.builtIce)    drawIceMachine(stations.ice.x, stations.ice.y, stations.ice.stock, stations.ice.timer);
+if (save.builtJuice)  drawJuiceMachine(stations.juice.x, stations.juice.y, stations.juice.stock, stations.juice.timer);
+draw3DBox(stations.trash.x, stations.trash.y, 42, 44, 11, '#66bb6a', '#2e7d32', '#1b5e20');
+ctx.font = '21px Arial'; ctx.textAlign = 'center'; ctx.fillText('🗑️', stations.trash.x, stations.trash.y + 8);
+draw3DBox(stations.sink.x, stations.sink.y, 58, 50, 13, '#4fc3f7', '#0288d1', '#01579b');
+ctx.font = '23px Arial'; ctx.fillText('🧼', stations.sink.x, stations.sink.y + 8);
+if (mysteryBox.active) {
+const mbBounce = Math.sin(animTick * 0.2) * 5;
+ctx.fillStyle = 'rgba(255, 214, 0, 0.35)';
+ctx.beginPath(); ctx.arc(mysteryBox.x, mysteryBox.y, 26, 0, Math.PI*2); ctx.fill();
+ctx.font = '28px Arial'; ctx.fillText('🎁', mysteryBox.x, mysteryBox.y + 9 + mbBounce);
+}
+tables.forEach((t, idx) => {
+if (!save.tablesUnlocked[idx]) return;
+const isVipT = t.room === 3;
+ctx.fillStyle = 'rgba(0,0,0,0.22)';
+ctx.beginPath(); ctx.ellipse(t.x + 3, t.y + 12, 33, 23, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = isVipT ? '#ffb300' : '#4e342e';
+ctx.beginPath(); ctx.ellipse(t.x, t.y + 6, 31, 22, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = isVipT ? '#fffde7' : '#ffffff';
+ctx.beginPath(); ctx.ellipse(t.x, t.y, 31, 22, 0, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = isVipT ? '#ffd600' : '#d32f2f'; ctx.lineWidth = 3; ctx.stroke();
+draw3DBox(t.x + 38, t.y, 19, 23, 8, isVipT ? '#ffd54f' : '#bcaaa4', isVipT ? '#7b1fa2' : '#8d6e63', '#4a148c');
+if (t.dirty) { ctx.font = '22px Arial'; ctx.fillText('🍽️', t.x, t.y + 7); }
+if (t.guest) {
+const g = t.guest;
+const mood = g.patience > 60 ? '😊' : (g.patience > 25 ? '😐' : '😡');
+drawCharacter({
+x: g.x, y: g.y, walk: g.walk, stack: null, species: 'human',
+shirt: g.shirt, skin: g.skin, hair: g.hair, isVip: g.isVip,
+hasGlasses: g.hasGlasses, hasHat: g.hasHat, mood: mood
+});
+if (g.state === 'waiting') {
+ctx.fillStyle = '#333'; ctx.fillRect(g.x - 18, g.y - 54, 36, 5);
+ctx.fillStyle = g.patience > 35 ? '#00e676' : '#ff1744';
+ctx.fillRect(g.x - 18, g.y - 54, 36 * (g.patience / 100), 5);
+const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : (g.order === 'ice' ? '🍦' : '🍹'));
+ctx.font = '21px Arial'; ctx.fillText(icon, t.x, t.y + 7);
+} else if (g.state === 'eating') {
+const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : (g.order === 'ice' ? '🍦' : '🍹'));
+ctx.font = '21px Arial'; ctx.fillText(icon, t.x, t.y + 7);
+}
+}
+});
+queue.forEach(g => {
+const mood = g.patience > 60 ? '😊' : (g.patience > 25 ? '😐' : '😡');
+drawCharacter({
+x: g.x, y: g.y, walk: g.walk, stack: null, species: 'human',
+shirt: g.shirt, skin: g.skin, hair: g.hair, isVip: g.isVip,
+hasGlasses: g.hasGlasses, hasHat: g.hasHat, mood: mood
+});
+ctx.fillStyle = '#333'; ctx.fillRect(g.x - 16, g.y - 50, 32, 4);
+ctx.fillStyle = g.patience > 35 ? '#00e676' : '#ff1744';
+ctx.fillRect(g.x - 16, g.y - 50, 32 * (g.patience / 100), 4);
+});
+if (save.hiredBubu) {
+drawCharacter({
+x: workers.bubu.x, y: workers.bubu.y, walk: workers.bubu.walk, stack: workers.bubu.stack,
+species: 'panda', shirt: '#0288d1', skin: '#ffffff', showName: 'Bubu', mood: '🧹'
+});
+}
+if (save.hiredTutu) {
+drawCharacter({
+x: workers.tutu.x, y: workers.tutu.y, walk: workers.tutu.walk, stack: workers.tutu.stack,
+species: 'cat', shirt: '#ff7043', skin: '#ffccbc', hat: '#ffffff', trim: '#d32f2f'
+});
+}
+if (save.hiredHunter) {
+drawCharacter({
+x: workers.hunter.x, y: workers.hunter.y, walk: workers.hunter.walk, stack: workers.hunter.stack,
+species: 'cat', shirt: '#ff9800', skin: '#ffe0b2', hat: '#ffffff', trim: '#e65100'
+});
+}
+if (save.hiredCoffee && save.builtCoffee) {
+drawCharacter({
+x: workers.coffee.x, y: workers.coffee.y, walk: workers.coffee.walk, stack: workers.coffee.stack,
+species: 'human', shirt: '#5d4037', skin: '#ffe0b2', hair: '#3e2723', trim: '#d7ccc8'
+});
+}
+if (save.hiredIce && save.builtIce) {
+drawCharacter({
+x: workers.ice.x, y: workers.ice.y, walk: workers.ice.walk, stack: workers.ice.stack,
+species: 'human', shirt: '#f06292', skin: '#ffccbc', hair: '#ffd54f', trim: '#ffffff'
+});
+}
+if (save.hiredJuice && save.builtJuice) {
+drawCharacter({
+x: workers.juice.x, y: workers.juice.y, walk: workers.juice.walk, stack: workers.juice.stack,
+species: 'human', shirt: '#43a047', skin: '#ffe0b2', hair: '#4e342e', trim: '#ffeb3b'
+});
+}
+const activeOutfit = OUTFITS.find(o => o.id === save.outfit) || OUTFITS [0];
+drawCharacter({
+x: player.x, y: player.y, walk: player.walk, stack: player.stack,
+species: 'human', shirt: activeOutfit.shirt, skin: '#ffccbc',
+hat: activeOutfit.hat, trim: activeOutfit.trim,
+mood: player.turboTimer > 0 ? '⚡' : null
+});
+for (let i = floats.length - 1; i >= 0; i--) {
+const f = floats[i]; f.y -= 0.7; f.life--;
+ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = f.col;
+ctx.fillText(f.txt, f.x, f.y);
+if (f.life <= 0) floats.splice(i, 1);
+}
+confetti.forEach(c => {
+c.x += c.vx; c.y += c.vy;
+if (c.y > canvas.height) c.y = -10;
+ctx.fillStyle = c.col;
+ctx.fillRect(c.x, c.y, c.size, c.size * 0.6);
+});
+}
+function mainLoop() {
+updateAll();
+drawAll();
+requestAnimationFrame(mainLoop);
+}
