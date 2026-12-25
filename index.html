@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunter | نادي محبي القطط والمتجر</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #ffffff;
+            background-color: #0f172a;
+            background-image: radial-gradient(circle at top left, rgba(251, 146, 60, 0.18), transparent 45%),
+                              radial-gradient(circle at bottom right, rgba(30, 41, 59, 0.8), transparent 50%);
+        }
+
+        /* صورة القطة في الزاوية العلوية اليسرى */
+        .top-left-cat {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            width: 115px;
+            height: 115px;
+            border-radius: 24px;
+            object-fit: cover;
+            border: 3px solid #fb923c;
+            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.4);
+            z-index: 100;
+            transition: transform 0.3s ease;
+            background-color: #1e293b;
+        }
+
+        .top-left-cat:hover {
+            transform: scale(1.08) rotate(-3deg);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .brand-title {
+            font-size: 64px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #fb923c;
+            text-shadow: 0 4px 20px rgba(251, 146, 60, 0.5);
+            line-height: 1;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #e2e8f0;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            border-radius: 24px;
+            padding: 35px 30px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .card h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: #fdba74;
+        }
+
+        .card p.desc {
+            text-align: center;
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #f8fafc;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(15, 23, 42, 0.7);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #fb923c;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        #store-section {
+            display: none;
+            max-width: 750px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .welcome-banner {
+            background: rgba(251, 146, 60, 0.15);
+            border: 1px solid #fb923c;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product-item {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .product-icon { font-size: 40px; margin-bottom: 10px; }
+        .product-title { font-weight: 700; font-size: 17px; margin-bottom: 5px; }
+        .product-price { color: #fb923c; font-weight: 800; margin-bottom: 12px; }
+
+        .buy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .buy-btn:hover { background: #fb923c; color: #0f172a; }
+    </style>
+</head>
+<body>
+
+    <!-- صورة القطة في الأعلى يساراً مع تجربة كل الامتدادات تلقائياً -->
+    <img id="catLogo" src="cat.jpg" alt="Hunter Cat" class="top-left-cat" onerror="tryNextFormat()">
+
+    <div class="header">
+        <div class="brand-title">Hunter</div>
+        <div class="subtitle">🐾 نادي محبي القطط والمتجر الحصري</div>
+    </div>
+
+    <div class="card" id="register-card">
+        <h2>انضم إلى نادي محبي القطط</h2>
+        <p class="desc">أنشئ حسابك مجاناً الآن لتصفح منتجات متجر Hunter الحصرية</p>
+        
+        <form onsubmit="openStore(event)">
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="userName" placeholder="اكتب اسمك هنا..." required>
+            </div>
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="userEmail" placeholder="example@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="userPass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="submit-btn">إنشاء حساب ودخول المتجر 🐾</button>
+        </form>
+    </div>
+
+    <div id="store-section">
+        <div class="welcome-banner">
+            <h3 id="welcome-msg">أهلاً بك في النادي!</h3>
+            <p style="font-size: 14px; color: #cbd5e1; margin-top: 4px;">تم تفعيل عضويتك بنجاح، تصفح منتجاتنا المختارة لقطتك:</p>
+        </div>
+
+        <div class="products">
+            <div class="product-item">
+                <div class="product-icon">🧶</div>
+                <div class="product-title">كرة اللعب الذكية</div>
+                <div class="product-price">15 €</div>
+                <button class="buy-btn" onclick="alert('تمت إضافة المنتج للسلة!')">أضف للسلة</button>
+            </div>
+            <div class="product-item">
+                <div class="product-icon">🐟</div>
+                <div class="product-title">مكافآت السلمون الفاخرة</div>
+                <div class="product-price">12 €</div>
+                <button class="buy-btn" onclick="alert('تمت إضافة المنتج للسلة!')">أضف للسلة</button>
+            </div>
+            <div class="product-item">
+                <div class="product-icon">🛏️</div>
+                <div class="product-title">سرير Hunter الدافئ</div>
+                <div class="product-price">35 €</div>
+                <button class="buy-btn" onclick="alert('تمت إضافة المنتج للسلة!')">أضف للسلة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // دالة ذكية للبحث عن الصورة مهما كانت صيغتها
+        const formats = ['cat.png', 'cat.jpeg', 'cat.webp', 'cat.jpg.jpg'];
+        let formatIndex = 0;
+
+        function tryNextFormat() {
+            if (formatIndex < formats.length) {
+                document.getElementById('catLogo').src = formats[formatIndex];
+                formatIndex++;
+            }
+        }
+
+        function openStore(event) {
+            event.preventDefault();
+            const name = document.getElementById('userName').value;
+            document.getElementById('register-card').style.display = 'none';
+            document.getElementById('store-section').style.display = 'block';
+            document.getElementById('welcome-msg').innerText = "أهلاً بك يا " + name + " في نادي Hunter! 🐱";
+        }
+    </script>
+
+</body>
+</html>
