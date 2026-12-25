@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hunter & Tutu | Katzenliebhaber-Club & Exklusiver Shop</title>
+  <title>Hunter & Tutu | Katzenliebhaber-Forum & Community</title>
   <style>
     * {
       box-sizing: border-box;
@@ -37,7 +37,7 @@
       opacity: 0.95;
     }
 
-    /* قسم الصورتين المتقابلتين: Tutu يساراً و Hunter يميناً */
+    /* قسم الصورتين الكبيرتين: Tutu (tutu2.jpg) يساراً و Hunter (Hunter1.jpg) يميناً */
     .cats-showcase {
       display: flex;
       justify-content: center;
@@ -82,46 +82,49 @@
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 900px;
       margin: 0 auto 50px auto;
       padding: 0 20px;
     }
 
-    .register-box {
+    /* قسم التسجيل */
+    .box {
       background: white;
-      padding: 35px;
+      padding: 30px;
       border-radius: 18px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.07);
-      text-align: center;
-      margin-bottom: 40px;
+      margin-bottom: 35px;
     }
 
-    .register-box h2 {
+    .box h2 {
       color: #ff5e3a;
       margin-bottom: 10px;
+      text-align: center;
     }
 
-    .register-box p {
+    .box p.subtitle {
       color: #666;
       margin-bottom: 20px;
+      text-align: center;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
       gap: 15px;
-      max-width: 450px;
+      max-width: 500px;
       margin: 0 auto;
     }
 
-    input {
+    input, textarea, select {
       padding: 14px;
       border: 1.5px solid #ddd;
       border-radius: 10px;
       font-size: 1rem;
+      width: 100%;
     }
 
-    input:focus {
+    input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: #ff8c42;
     }
@@ -150,65 +153,71 @@
       border-radius: 10px;
       margin-top: 20px;
       font-weight: bold;
+      text-align: center;
     }
 
-    .shop-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 25px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .shop-header h2 {
-      color: #333;
+    /* قسم المنتدى والمنشورات */
+    .forum-title {
       font-size: 1.8rem;
+      color: #333;
+      margin-bottom: 20px;
+      border-bottom: 3px solid #ff8c42;
+      padding-bottom: 8px;
     }
 
-    .cart-badge {
-      background: #ff5e3a;
-      color: white;
-      padding: 10px 18px;
-      border-radius: 30px;
-      font-weight: bold;
-      font-size: 1rem;
-    }
-
-    .products {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 25px;
-    }
-
-    .product-card {
+    .post-card {
       background: white;
       border-radius: 16px;
       padding: 25px;
-      text-align: center;
+      margin-bottom: 20px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-      transition: transform 0.2s;
     }
 
-    .product-card:hover {
-      transform: translateY(-4px);
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .product-icon {
-      font-size: 3.5rem;
-      margin-bottom: 15px;
+    .post-author {
+      font-weight: bold;
+      color: #e65100;
+      font-size: 1.1rem;
     }
 
-    .product-card h3 {
+    .post-category {
+      background: #fff0e5;
+      color: #ff5e3a;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .post-card h3 {
       margin-bottom: 10px;
       color: #222;
     }
 
-    .price {
-      font-size: 1.4rem;
-      font-weight: bold;
-      color: #ff6f00;
-      margin-bottom: 18px;
+    .post-card p {
+      color: #444;
+      margin-bottom: 15px;
+    }
+
+    .like-btn {
+      background: #fff0e5;
+      color: #e65100;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      border-radius: 20px;
+    }
+
+    .like-btn:hover {
+      background: #ff8c42;
+      color: white;
     }
 
     footer {
@@ -224,14 +233,14 @@
 
   <header>
     <h1>Hunter & Tutu 🐾</h1>
-    <p>Katzenliebhaber-Club & Exklusiver Shop</p>
+    <p>Katzenliebhaber-Forum & Community</p>
   </header>
 
-  <!-- عرض الصورتين الكبيرتين: Tutu على اليسار و Hunter على اليمين -->
+  <!-- عرض الصورتين الكبيرتين: Tutu (tutu2.jpg) على اليسار و Hunter (Hunter1.jpg) على اليمين -->
   <section class="cats-showcase">
     <!-- الجانب الأيسر: Tutu -->
     <div class="cat-card">
-      <img src="Tutu1.jpg" alt="Tutu">
+      <img src="tutu2.jpg" alt="Tutu">
       <div class="cat-name">Tutu</div>
     </div>
 
@@ -243,75 +252,110 @@
   </section>
 
   <div class="container">
-    <section class="register-box">
-      <h2>Tritt dem Katzenliebhaber-Club bei</h2>
-      <p>Erstelle jetzt kostenlos dein Konto, um exklusive Produkte im Hunter & Tutu Shop zu entdecken</p>
+    <!-- نموذج التسجيل في المنتدى -->
+    <section class="box">
+      <h2>Werde Mitglied in unserer Katzen-Community</h2>
+      <p class="subtitle">Melde dich kostenlos an, um dich mit anderen Katzenfreunden auszutauschen</p>
       
       <form class="form-group" onsubmit="registerUser(event)">
-        <input type="text" id="username" placeholder="Vollständiger Name" required>
+        <input type="text" id="username" placeholder="Dein Name / Spitzname" required>
         <input type="email" id="email" placeholder="E-Mail-Adresse" required>
         <input type="password" id="password" placeholder="Passwort" required>
-        <button type="submit">Konto erstellen & Shop betreten 🐾</button>
+        <button type="submit">Kostenlos registrieren 🐾</button>
       </form>
 
-      <div id="welcomeBox" class="welcome-msg">
-        Willkommen im Club! Deine Mitgliedschaft wurde erfolgreich aktiviert. Viel Spaß beim Stöbern!
-      </div>
+      <div id="welcomeBox" class="welcome-msg"></div>
     </section>
 
+    <!-- نموذج كتابة منشور جديد في المنتدى -->
+    <section class="box">
+      <h2>Neuen Beitrag im Forum schreiben ✍️</h2>
+      <p class="subtitle">Teile Geschichten, Fragen oder Fotos deiner Katze mit der Community</p>
+      
+      <form class="form-group" onsubmit="addPost(event)">
+        <input type="text" id="postAuthor" placeholder="Dein Name" required>
+        <select id="postCategory">
+          <option value="Geschichten & Alltag">🐱 Geschichten & Alltag</option>
+          <option value="Pflege & Gesundheit">🩺 Pflege & Gesundheit</option>
+          <option value="Ernährung & Tipps">🐟 Ernährung & Tipps</option>
+        </select>
+        <input type="text" id="postTitle" placeholder="Titel des Beitrags" required>
+        <textarea id="postContent" rows="4" placeholder="Schreibe hier deinen Text..." required></textarea>
+        <button type="submit">Beitrag veröffentlichen</button>
+      </form>
+    </section>
+
+    <!-- منشورات المنتدى -->
     <section>
-      <div class="shop-header">
-        <h2>Ausgewählte Produkte für deine Katze</h2>
-        <div class="cart-badge">🛒 Warenkorb: <span id="cartCount">0</span> Artikel (<span id="cartTotal">0</span> €)</div>
-      </div>
-
-      <div class="products">
-        <div class="product-card">
-          <div class="product-icon">🧶</div>
-          <h3>Intelligenter Spielball</h3>
-          <div class="price">15 €</div>
-          <button onclick="addToCart('Intelligenter Spielball', 15)">In den Warenkorb</button>
+      <h2 class="forum-title">Aktuelle Diskussionen im Forum</h2>
+      <div id="postsList">
+        
+        <div class="post-card">
+          <div class="post-header">
+            <span class="post-author">🐾 Hunter & Tutu Team</span>
+            <span class="post-category">🐱 Geschichten & Alltag</span>
+          </div>
+          <h3>Willkommen im Hunter & Tutu Forum!</h3>
+          <p>Hallo liebe Katzenfreunde! Wir freuen uns sehr, euch hier begrüßen zu dürfen. Erzählt uns gerne von euren Samtpfoten und tauscht eure besten Tipps aus.</p>
+          <button class="like-btn" onclick="likePost(this)">❤️ Gefällt mir (<span>12</span>)</button>
         </div>
 
-        <div class="product-card">
-          <div class="product-icon">🐟</div>
-          <h3>Premium Lachs-Leckerlis</h3>
-          <div class="price">12 €</div>
-          <button onclick="addToCart('Premium Lachs-Leckerlis', 12)">In den Warenkorb</button>
+        <div class="post-card">
+          <div class="post-header">
+            <span class="post-author">🐾 Anna M.</span>
+            <span class="post-category">🐟 Ernährung & Tipps</span>
+          </div>
+          <h3>Welches Spielzeug mögen eure Katzen am liebsten?</h3>
+          <p>Mein Kater liebt kleine Bälle und Kartons mehr als jedes teure Spielzeug. Wie ist das bei euch?</p>
+          <button class="like-btn" onclick="likePost(this)">❤️ Gefällt mir (<span>5</span>)</button>
         </div>
 
-        <div class="product-card">
-          <div class="product-icon">🛏️</div>
-          <h3>Kuscheliges Hunter-Bett</h3>
-          <div class="price">35 €</div>
-          <button onclick="addToCart('Kuscheliges Hunter-Bett', 35)">In den Warenkorb</button>
-        </div>
       </div>
     </section>
   </div>
 
   <footer>
-    &copy; 2026 Hunter & Tutu Katzenclub. Alle Rechte vorbehalten.
+    &copy; 2026 Hunter & Tutu Katzenforum. Alle Rechte vorbehalten.
   </footer>
 
   <script>
-    let count = 0;
-    let total = 0;
-
     function registerUser(event) {
       event.preventDefault();
       const name = document.getElementById('username').value;
       const welcomeBox = document.getElementById('welcomeBox');
-      welcomeBox.innerText = `Willkommen im Club, ${name}! Deine Mitgliedschaft wurde erfolgreich aktiviert.`;
+      welcomeBox.innerText = `Willkommen im Forum, ${name}! Deine Registrierung war erfolgreich.`;
       welcomeBox.style.display = 'block';
+      document.getElementById('postAuthor').value = name;
     }
 
-    function addToCart(productName, price) {
-      count++;
-      total += price;
-      document.getElementById('cartCount').innerText = count;
-      document.getElementById('cartTotal').innerText = total;
-      alert(`"${productName}" wurde zum Warenkorb hinzugefügt!`);
+    function addPost(event) {
+      event.preventDefault();
+      const author = document.getElementById('postAuthor').value;
+      const category = document.getElementById('postCategory').value;
+      const title = document.getElementById('postTitle').value;
+      const content = document.getElementById('postContent').value;
+
+      const postsList = document.getElementById('postsList');
+      const newPost = document.createElement('div');
+      newPost.className = 'post-card';
+      newPost.innerHTML = `
+        <div class="post-header">
+          <span class="post-author">🐾 ${author}</span>
+          <span class="post-category">${category}</span>
+        </div>
+        <h3>${title}</h3>
+        <p>${content}</p>
+        <button class="like-btn" onclick="likePost(this)">❤️ Gefällt mir (<span>0</span>)</button>
+      `;
+
+      postsList.prepend(newPost);
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postContent').value = '';
+    }
+
+    function likePost(button) {
+      const span = button.querySelector('span');
+      span.innerText = parseInt(span.innerText) + 1;
     }
   </script>
 
