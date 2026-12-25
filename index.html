@@ -507,6 +507,143 @@
     ctx.textAlign = 'start';
   }
 </script>
+<div style="text-align:center; margin: 15px auto 35px auto;">
+  <button onclick="openPizzaGame()" style="background: linear-gradient(135deg, #d84315, #ff8f00); color: white; font-size: 1.2rem; padding: 15px 30px; border-radius: 50px; box-shadow: 0 6px 18px rgba(216,67,21,0.45); border:none; cursor:pointer; font-weight:bold;">
+    🍕 Neues Spiel: Tutu & Hunter Pizzeria Tycoon!
+  </button>
+</div>
+<div id="pizzaModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#fff8f0; padding:18px; border-radius:20px; text-align:center; max-width:560px; width:94%; border:4px solid #d84315; box-shadow:0 10px 30px rgba(0,0,0,0.5); max-height:92vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="color:#bf360c; margin:0; font-size:1.25rem;">🍕 Tutu & Hunter Pizzeria</h3>
+      <button onclick="closePizzaGame()" style="background:#ff5e3a; color:white; padding:5px 12px; border-radius:8px; font-size:1rem; border:none; cursor:pointer;">✖</button>
+    </div>
+    <div style="display:flex; justify-content:space-around; background:#ffe0b2; padding:10px; border-radius:12px; font-weight:bold; color:#333; margin-bottom:12px; font-size:0.95rem;">
+      <span>🪙 Geld: <span id="pzCoins" style="color:#bf360c;">0</span> €</span>
+      <span>⭐ Restaurant-Level: <span id="pzLevel" style="color:#e65100;">1</span></span>
+      <span>🍽️ Bedient: <span id="pzServed">0</span></span>
+    </div>
+    <div id="pzKitchenArea" style="background:linear-gradient(180deg, #fff3e0 0%, #ffe0b2 100%); border:3px solid #ff8c42; border-radius:15px; padding:15px; margin-bottom:12px;">
+      <div style="font-size:0.9rem; color:#555; margin-bottom:5px;">Aktueller Gast & Bestellung:</div>
+      <div id="pzCustomerBox" style="font-size:2.6rem; margin:5px 0;">🐼 ➡️ 🍕</div>
+      <div id="pzOrderText" style="font-weight:bold; color:#bf360c; font-size:1.05rem; margin-bottom:10px;">Mara die Pupsi möchte: Thunfisch-Pizza (+15 €)</div>
+      <div style="background:#ddd; border-radius:20px; height:18px; width:85%; margin:0 auto 12px auto; overflow:hidden;">
+        <div id="pzProgressBar" style="background:#4caf50; height:100%; width:0%; transition:width 0.1s;"></div>
+      </div>
+      <button id="pzCookBtn" onclick="cookOrder()" style="background:#2e7d32; color:white; padding:12px 26px; font-size:1.05rem; border-radius:12px; border:none; cursor:pointer; font-weight:bold;">
+        👨‍🍳 Zubereiten & Servieren!
+      </button>
+    </div>
+    <div style="text-align:left; background:white; padding:12px; border-radius:14px; border:2px solid #ffcc80;">
+      <h4 style="margin:0 0 8px 0; color:#e65100; font-size:1rem;">🛠️ Maschinen & Restaurant-Upgrades kaufen:</h4>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee;">
+        <div><strong>🔥 Turbo-Pizzaofen</strong> (Stufe <span id="upgOvenLvl">1</span>)<br><small style="color:#666;">Kocht viel schneller</small></div>
+        <button onclick="buyUpgrade('oven')" id="btnUpgOven" style="background:#ff6f00; color:white; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">30 €</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee;">
+        <div><strong>🥤 Milchshake-Maschine</strong> (Stufe <span id="upgShakeLvl">0</span>)<br><small style="color:#666;">+10 € Extra-Gewinn pro Gast</small></div>
+        <button onclick="buyUpgrade('shake')" id="btnUpgShake" style="background:#ff6f00; color:white; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">50 €</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0;">
+        <div><strong>👑 VIP-Katzenlounge</strong> (Stufe <span id="upgVipLvl">0</span>)<br><small style="color:#666;">Verdoppelt Trinkgeld & Level</small></div>
+        <button onclick="buyUpgrade('vip')" id="btnUpgVip" style="background:#ff6f00; color:white; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">100 €</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  let pzCoins = parseInt(localStorage.getItem('pzCoins')) || 0;
+  let pzServed = parseInt(localStorage.getItem('pzServed')) || 0;
+  let ovenLvl = parseInt(localStorage.getItem('pzOven')) || 1;
+  let shakeLvl = parseInt(localStorage.getItem('pzShake')) || 0;
+  let vipLvl = parseInt(localStorage.getItem('pzVip')) || 0;
+  let isCooking = false, currentReward = 15;
+  const pzGuests = [
+    { icon: '🐼', name: 'Mara die Pupsi', dish: '🍕 Thunfisch-Pizza', base: 15 },
+    { icon: '🐱', name: 'Tutu', dish: '🐟 Gegrillter Lachs', base: 18 },
+    { icon: '🐈', name: 'Hunter', dish: '🍕 Katzenminze-Pizza', base: 20 },
+    { icon: '🐶', name: 'Bello', dish: '🍗 Knusper-Hähnchen', base: 22 },
+    { icon: '🐰', name: 'Mimi', dish: '🥗 Frischer Garten-Mix', base: 16 }
+  ];
+  function openPizzaGame() {
+    document.getElementById('pizzaModal').style.display = 'flex';
+    updatePizzaUI();
+    nextPizzaGuest();
+  }
+  function closePizzaGame() {
+    document.getElementById('pizzaModal').style.display = 'none';
+  }
+  function savePizzaData() {
+    localStorage.setItem('pzCoins', pzCoins);
+    localStorage.setItem('pzServed', pzServed);
+    localStorage.setItem('pzOven', ovenLvl);
+    localStorage.setItem('pzShake', shakeLvl);
+    localStorage.setItem('pzVip', vipLvl);
+  }
+  function updatePizzaUI() {
+    const restLvl = ovenLvl + shakeLvl + vipLvl;
+    document.getElementById('pzCoins').innerText = pzCoins;
+    document.getElementById('pzLevel').innerText = restLvl;
+    document.getElementById('pzServed').innerText = pzServed;
+    document.getElementById('upgOvenLvl').innerText = ovenLvl;
+    document.getElementById('upgShakeLvl').innerText = shakeLvl;
+    document.getElementById('upgVipLvl').innerText = vipLvl;
+    document.getElementById('btnUpgOven').innerText = (ovenLvl * 30) + ' €';
+    document.getElementById('btnUpgShake').innerText = ((shakeLvl + 1) * 50) + ' €';
+    document.getElementById('btnUpgVip').innerText = ((vipLvl + 1) * 100) + ' €';
+  }
+  function nextPizzaGuest() {
+    const g = pzGuests[Math.floor(Math.random() * pzGuests.length)];
+    currentReward = (g.base + (shakeLvl * 10)) * (1 + vipLvl);
+    const extra = shakeLvl > 0 ? ' + 🥤 Shake' : '';
+    document.getElementById('pzCustomerBox').innerText = `${g.icon} ➡️ ${g.dish.split(' ')[0]}`;
+    document.getElementById('pzOrderText').innerText = `${g.name} bestellt: ${g.dish}${extra} (+${currentReward} €)`;
+    document.getElementById('pzProgressBar').style.width = '0%';
+  }
+  function cookOrder() {
+    if (isCooking) return;
+    isCooking = true;
+    const btn = document.getElementById('pzCookBtn');
+    const bar = document.getElementById('pzProgressBar');
+    btn.disabled = true;
+    btn.innerText = '🔥 Wird zubereitet...';
+    let progress = 0;
+    const step = 10 + (ovenLvl * 8);
+    const timer = setInterval(() => {
+      progress += step;
+      bar.style.width = Math.min(100, progress) + '%';
+      if (progress >= 100) {
+        clearInterval(timer);
+        pzCoins += currentReward;
+        pzServed++;
+        savePizzaData();
+        updatePizzaUI();
+        isCooking = false;
+        btn.disabled = false;
+        btn.innerText = '👨‍🍳 Zubereiten & Servieren!';
+        nextPizzaGuest();
+      }
+    }, 120);
+  }
+  function buyUpgrade(type) {
+    if (type === 'oven') {
+      const cost = ovenLvl * 30;
+      if (pzCoins >= cost) { pzCoins -= cost; ovenLvl++; }
+      else { alert('Nicht genug Geld! Bediene mehr Gäste.'); return; }
+    } else if (type === 'shake') {
+      const cost = (shakeLvl + 1) * 50;
+      if (pzCoins >= cost) { pzCoins -= cost; shakeLvl++; }
+      else { alert('Nicht genug Geld! Bediene mehr Gäste.'); return; }
+    } else if (type === 'vip') {
+      const cost = (vipLvl + 1) * 100;
+      if (pzCoins >= cost) { pzCoins -= cost; vipLvl++; }
+      else { alert('Nicht genug Geld! Bediene mehr Gäste.'); return; }
+    }
+    savePizzaData();
+    updatePizzaUI();
+    nextPizzaGuest();
+  }
+</script>
 
 
 </body>
