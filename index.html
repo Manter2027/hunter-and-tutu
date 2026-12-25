@@ -507,143 +507,296 @@
     ctx.textAlign = 'start';
   }
 </script>
+<script src="https://cloudflare.com"></script>
 <div style="text-align:center; margin: 15px auto 35px auto;">
-  <button onclick="openPizzaGame()" style="background: linear-gradient(135deg, #d84315, #ff8f00); color: white; font-size: 1.2rem; padding: 15px 30px; border-radius: 50px; box-shadow: 0 6px 18px rgba(216,67,21,0.45); border:none; cursor:pointer; font-weight:bold;">
-    🍕 Neues Spiel: Tutu & Hunter Pizzeria Tycoon!
+  <button onclick="openPizza3D()" style="background: linear-gradient(135deg, #d84315, #ff8f00); color: white; font-size: 1.2rem; padding: 15px 30px; border-radius: 50px; box-shadow: 0 6px 18px rgba(216,67,21,0.45); border:none; cursor:pointer; font-weight:bold;">
+    🍕 3D-Spiel: Tutu & Hunter Pizzeria!
   </button>
 </div>
-<div id="pizzaModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
-  <div style="background:#fff8f0; padding:18px; border-radius:20px; text-align:center; max-width:560px; width:94%; border:4px solid #d84315; box-shadow:0 10px 30px rgba(0,0,0,0.5); max-height:92vh; overflow-y:auto;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="color:#bf360c; margin:0; font-size:1.25rem;">🍕 Tutu & Hunter Pizzeria</h3>
-      <button onclick="closePizzaGame()" style="background:#ff5e3a; color:white; padding:5px 12px; border-radius:8px; font-size:1rem; border:none; cursor:pointer;">✖</button>
-    </div>
-    <div style="display:flex; justify-content:space-around; background:#ffe0b2; padding:10px; border-radius:12px; font-weight:bold; color:#333; margin-bottom:12px; font-size:0.95rem;">
-      <span>🪙 Geld: <span id="pzCoins" style="color:#bf360c;">0</span> €</span>
-      <span>⭐ Restaurant-Level: <span id="pzLevel" style="color:#e65100;">1</span></span>
-      <span>🍽️ Bedient: <span id="pzServed">0</span></span>
-    </div>
-    <div id="pzKitchenArea" style="background:linear-gradient(180deg, #fff3e0 0%, #ffe0b2 100%); border:3px solid #ff8c42; border-radius:15px; padding:15px; margin-bottom:12px;">
-      <div style="font-size:0.9rem; color:#555; margin-bottom:5px;">Aktueller Gast & Bestellung:</div>
-      <div id="pzCustomerBox" style="font-size:2.6rem; margin:5px 0;">🐼 ➡️ 🍕</div>
-      <div id="pzOrderText" style="font-weight:bold; color:#bf360c; font-size:1.05rem; margin-bottom:10px;">Mara die Pupsi möchte: Thunfisch-Pizza (+15 €)</div>
-      <div style="background:#ddd; border-radius:20px; height:18px; width:85%; margin:0 auto 12px auto; overflow:hidden;">
-        <div id="pzProgressBar" style="background:#4caf50; height:100%; width:0%; transition:width 0.1s;"></div>
+<div id="pizza3DModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#fff8f0; padding:15px; border-radius:20px; text-align:center; max-width:600px; width:95%; border:4px solid #d84315; box-shadow:0 10px 30px rgba(0,0,0,0.6); max-height:94vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3 style="color:#bf360c; margin:0; font-size:1.2rem;">🍕 Tutu & Hunter 3D-Pizzeria</h3>
+      <div>
+        <button onclick="switchChef3D('Tutu')" id="chefTutuBtn" style="padding:4px 10px; font-size:0.8rem; background:#e65100; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">🟠 Tutu</button>
+        <button onclick="switchChef3D('Hunter')" id="chefHunterBtn" style="padding:4px 10px; font-size:0.8rem; background:#ffb300; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; margin-right:6px;">🟡 Hunter</button>
+        <button onclick="closePizza3D()" style="background:#ff5e3a; color:white; padding:4px 11px; border-radius:8px; font-size:0.95rem; border:none; cursor:pointer;">✖</button>
       </div>
-      <button id="pzCookBtn" onclick="cookOrder()" style="background:#2e7d32; color:white; padding:12px 26px; font-size:1.05rem; border-radius:12px; border:none; cursor:pointer; font-weight:bold;">
-        👨‍🍳 Zubereiten & Servieren!
+    </div>
+    <div style="display:flex; justify-content:space-around; background:#ffe0b2; padding:8px; border-radius:10px; font-weight:bold; color:#333; margin-bottom:8px; font-size:0.9rem;">
+      <span>🪙 Geld: <span id="pz3Coins" style="color:#bf360c;">0</span> €</span>
+      <span>⭐ Level: <span id="pz3Level" style="color:#e65100;">1</span></span>
+      <span>🍽️ Bedient: <span id="pz3Served">0</span></span>
+    </div>
+    <div id="pz3OrderBanner" style="background:#fff3e0; border:2px solid #ff8c42; border-radius:10px; padding:6px 10px; margin-bottom:8px; font-weight:bold; color:#bf360c; font-size:0.95rem;">
+      Warte auf Gast...
+    </div>
+    <div style="background:#ddd; border-radius:10px; height:12px; width:100%; margin-bottom:8px; overflow:hidden;">
+      <div id="pz3TimerBar" style="background:#4caf50; height:100%; width:100%; transition:width 0.1s;"></div>
+    </div>
+    <div id="pizza3DCanvasBox" style="width:100%; height:260px; border-radius:14px; overflow:hidden; border:3px solid #d84315; position:relative; background:#222;"></div>
+    <div style="display:flex; justify-content:center; gap:10px; margin:10px 0;">
+      <button onclick="actionBake3D()" id="btnBake3D" style="background:#e65100; color:white; padding:10px 18px; font-size:0.95rem; border-radius:10px; border:none; cursor:pointer; font-weight:bold; flex:1;">
+        🔥 1. Pizza backen (<span id="bakeStatus3D">Bereit</span>)
+      </button>
+      <button onclick="actionServe3D()" id="btnServe3D" style="background:#2e7d32; color:white; padding:10px 18px; font-size:0.95rem; border-radius:10px; border:none; cursor:pointer; font-weight:bold; flex:1;">
+        🍽️ 2. Servieren!
       </button>
     </div>
-    <div style="text-align:left; background:white; padding:12px; border-radius:14px; border:2px solid #ffcc80;">
-      <h4 style="margin:0 0 8px 0; color:#e65100; font-size:1rem;">🛠️ Maschinen & Restaurant-Upgrades kaufen:</h4>
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee;">
-        <div><strong>🔥 Turbo-Pizzaofen</strong> (Stufe <span id="upgOvenLvl">1</span>)<br><small style="color:#666;">Kocht viel schneller</small></div>
-        <button onclick="buyUpgrade('oven')" id="btnUpgOven" style="background:#ff6f00; color:white; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">30 €</button>
+    <div style="text-align:left; background:white; padding:10px; border-radius:12px; border:2px solid #ffcc80; font-size:0.88rem;">
+      <div style="font-weight:bold; color:#e65100; margin-bottom:5px;">🛠️ 3D-Maschinen & Restaurant ausbauen:</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #eee;">
+        <span>🔥 <strong>Turbo-Ofen</strong> (Stufe <span id="u3Oven">1</span>) - Backt schneller</span>
+        <button onclick="buy3DUpgrade('oven')" id="b3Oven" style="background:#ff6f00; color:white; padding:5px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">30 €</button>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee;">
-        <div><strong>🥤 Milchshake-Maschine</strong> (Stufe <span id="upgShakeLvl">0</span>)<br><small style="color:#666;">+10 € Extra-Gewinn pro Gast</small></div>
-        <button onclick="buyUpgrade('shake')" id="btnUpgShake" style="background:#ff6f00; color:white; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">50 €</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #eee;">
+        <span>🥤 <strong>Shake-Maschine</strong> (Stufe <span id="u3Shake">0</span>) - +12 € Extra</span>
+        <button onclick="buy3DUpgrade('shake')" id="b3Shake" style="background:#ff6f00; color:white; padding:5px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">50 €</button>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0;">
-        <div><strong>👑 VIP-Katzenlounge</strong> (Stufe <span id="upgVipLvl">0</span>)<br><small style="color:#666;">Verdoppelt Trinkgeld & Level</small></div>
-        <button onclick="buyUpgrade('vip')" id="btnUpgVip" style="background:#ff6f00; color:white; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">100 €</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0;">
+        <span>👑 <strong>VIP-Goldtisch</strong> (Stufe <span id="u3Vip">0</span>) - 2x Gewinn</span>
+        <button onclick="buy3DUpgrade('vip')" id="b3Vip" style="background:#ff6f00; color:white; padding:5px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">100 €</button>
       </div>
     </div>
   </div>
 </div>
 <script>
-  let pzCoins = parseInt(localStorage.getItem('pzCoins')) || 0;
-  let pzServed = parseInt(localStorage.getItem('pzServed')) || 0;
-  let ovenLvl = parseInt(localStorage.getItem('pzOven')) || 1;
-  let shakeLvl = parseInt(localStorage.getItem('pzShake')) || 0;
-  let vipLvl = parseInt(localStorage.getItem('pzVip')) || 0;
-  let isCooking = false, currentReward = 15;
-  const pzGuests = [
-    { icon: '🐼', name: 'Mara die Pupsi', dish: '🍕 Thunfisch-Pizza', base: 15 },
-    { icon: '🐱', name: 'Tutu', dish: '🐟 Gegrillter Lachs', base: 18 },
-    { icon: '🐈', name: 'Hunter', dish: '🍕 Katzenminze-Pizza', base: 20 },
-    { icon: '🐶', name: 'Bello', dish: '🍗 Knusper-Hähnchen', base: 22 },
-    { icon: '🐰', name: 'Mimi', dish: '🥗 Frischer Garten-Mix', base: 16 }
+  let p3Coins = parseInt(localStorage.getItem('pzCoins')) || 0;
+  let p3Served = parseInt(localStorage.getItem('pzServed')) || 0;
+  let o3Lvl = parseInt(localStorage.getItem('pzOven')) || 1;
+  let s3Lvl = parseInt(localStorage.getItem('pzShake')) || 0;
+  let v3Lvl = parseInt(localStorage.getItem('pzVip')) || 0;
+  let scene3D, camera3D, renderer3D, chefGroup, guestGroup, pizzaMesh, ovenGlow, shakeMesh, vipTableMesh;
+  let p3InitDone = false, p3Active = false, chefTargetX = 0, guestTargetZ = 1.6;
+  let pizzaState = 'none', bakeProgress = 0, patience = 100, currentGuest3D = null, currentChefName = 'Tutu';
+
+  const guests3DList = [
+    { name: '👧 Mara die Pupsi (Freundin)', dish: '🍕 Thunfisch-Pizza', base: 18, type: 'girl' },
+    { name: '🐼 Bubu der Panda', dish: '🍕 Bambus-Käse-Pizza', base: 16, type: 'panda' },
+    { name: '🐕 Bello', dish: '🍗 Knusper-Pizza', base: 15, type: 'dog' },
+    { name: '🐰 Mimi', dish: '🥗 Garten-Pizza', base: 17, type: 'bunny' }
   ];
-  function openPizzaGame() {
-    document.getElementById('pizzaModal').style.display = 'flex';
-    updatePizzaUI();
-    nextPizzaGuest();
+
+  function openPizza3D() {
+    document.getElementById('pizza3DModal').style.display = 'flex';
+    p3Active = true;
+    if (!p3InitDone) initThreeRestaurant();
+    update3DUpgradesVisual();
+    update3DStats();
+    if (!currentGuest3D) spawn3DGuest();
+    animate3D();
   }
-  function closePizzaGame() {
-    document.getElementById('pizzaModal').style.display = 'none';
+
+  function closePizza3D() {
+    document.getElementById('pizza3DModal').style.display = 'none';
+    p3Active = false;
   }
-  function savePizzaData() {
-    localStorage.setItem('pzCoins', pzCoins);
-    localStorage.setItem('pzServed', pzServed);
-    localStorage.setItem('pzOven', ovenLvl);
-    localStorage.setItem('pzShake', shakeLvl);
-    localStorage.setItem('pzVip', vipLvl);
+
+  function switchChef3D(name) {
+    currentChefName = name;
+    document.getElementById('chefTutuBtn').style.background = name === 'Tutu' ? '#e65100' : '#ffb300';
+    document.getElementById('chefHunterBtn').style.background = name === 'Hunter' ? '#e65100' : '#ffb300';
+    if (chefGroup) chefGroup.children[0].material.color.setHex(name === 'Tutu' ? 0xff7043 : 0xffb300);
   }
-  function updatePizzaUI() {
-    const restLvl = ovenLvl + shakeLvl + vipLvl;
-    document.getElementById('pzCoins').innerText = pzCoins;
-    document.getElementById('pzLevel').innerText = restLvl;
-    document.getElementById('pzServed').innerText = pzServed;
-    document.getElementById('upgOvenLvl').innerText = ovenLvl;
-    document.getElementById('upgShakeLvl').innerText = shakeLvl;
-    document.getElementById('upgVipLvl').innerText = vipLvl;
-    document.getElementById('btnUpgOven').innerText = (ovenLvl * 30) + ' €';
-    document.getElementById('btnUpgShake').innerText = ((shakeLvl + 1) * 50) + ' €';
-    document.getElementById('btnUpgVip').innerText = ((vipLvl + 1) * 100) + ' €';
+
+  function initThreeRestaurant() {
+    p3InitDone = true;
+    const box = document.getElementById('pizza3DCanvasBox');
+    scene3D = new THREE.Scene();
+    scene3D.background = new THREE.Color(0xffe0b2);
+    camera3D = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 100);
+    camera3D.position.set(0, 4.8, 6.2);
+    camera3D.lookAt(0, 0.8, 0);
+
+    renderer3D = new THREE.WebGLRenderer({ antialias: true });
+    renderer3D.setSize(box.clientWidth, box.clientHeight);
+    box.appendChild(renderer3D.domElement);
+
+    const amb = new THREE.AmbientLight(0xffffff, 0.7);
+    scene3D.add(amb);
+    const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+    dir.position.set(4, 8, 5);
+    scene3D.add(dir);
+
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(9, 0.2, 7), new THREE.MeshLambertMaterial({ color: 0xd7ccc8 }));
+    scene3D.add(floor);
+
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.0, 0.9), new THREE.MeshLambertMaterial({ color: 0x8d6e63 }));
+    counter.position.set(0, 0.6, 0.2);
+    scene3D.add(counter);
+
+    const oven = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6, 1.3), new THREE.MeshLambertMaterial({ color: 0xb71c1c }));
+    oven.position.set(-2.3, 0.9, -1.5);
+    scene3D.add(oven);
+
+    ovenGlow = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.1), new THREE.MeshBasicMaterial({ color: 0x333333 }));
+    ovenGlow.position.set(-2.3, 0.8, -0.82);
+    scene3D.add(ovenGlow);
+
+    shakeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.1, 16), new THREE.MeshLambertMaterial({ color: 0xec407a }));
+    shakeMesh.position.set(2.2, 1.1, -1.4);
+    shakeMesh.visible = false;
+    scene3D.add(shakeMesh);
+
+    vipTableMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.8, 20), new THREE.MeshLambertMaterial({ color: 0xffd54f }));
+    vipTableMesh.position.set(2.8, 0.5, 1.8);
+    vipTableMesh.visible = false;
+    scene3D.add(vipTableMesh);
+
+    chefGroup = new THREE.Group();
+    const catBody = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 1.0, 16), new THREE.MeshLambertMaterial({ color: 0xff7043 }));
+    catBody.position.y = 0.6;
+    const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshLambertMaterial({ color: 0xff8a65 }));
+    catHead.position.y = 1.35;
+    const chefHat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.45, 16), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    chefHat.position.y = 1.85;
+    chefGroup.add(catBody, catHead, chefHat);
+    chefGroup.position.set(0, 0.1, -0.8);
+    scene3D.add(chefGroup);
+
+    pizzaMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 16), new THREE.MeshLambertMaterial({ color: 0xffca28 }));
+    pizzaMesh.position.set(0, 1.15, 0.2);
+    pizzaMesh.visible = false;
+    scene3D.add(pizzaMesh);
+
+    guestGroup = new THREE.Group();
+    scene3D.add(guestGroup);
   }
-  function nextPizzaGuest() {
-    const g = pzGuests[Math.floor(Math.random() * pzGuests.length)];
-    currentReward = (g.base + (shakeLvl * 10)) * (1 + vipLvl);
-    const extra = shakeLvl > 0 ? ' + 🥤 Shake' : '';
-    document.getElementById('pzCustomerBox').innerText = `${g.icon} ➡️ ${g.dish.split(' ')[0]}`;
-    document.getElementById('pzOrderText').innerText = `${g.name} bestellt: ${g.dish}${extra} (+${currentReward} €)`;
-    document.getElementById('pzProgressBar').style.width = '0%';
-  }
-  function cookOrder() {
-    if (isCooking) return;
-    isCooking = true;
-    const btn = document.getElementById('pzCookBtn');
-    const bar = document.getElementById('pzProgressBar');
-    btn.disabled = true;
-    btn.innerText = '🔥 Wird zubereitet...';
-    let progress = 0;
-    const step = 10 + (ovenLvl * 8);
-    const timer = setInterval(() => {
-      progress += step;
-      bar.style.width = Math.min(100, progress) + '%';
-      if (progress >= 100) {
-        clearInterval(timer);
-        pzCoins += currentReward;
-        pzServed++;
-        savePizzaData();
-        updatePizzaUI();
-        isCooking = false;
-        btn.disabled = false;
-        btn.innerText = '👨‍🍳 Zubereiten & Servieren!';
-        nextPizzaGuest();
-      }
-    }, 120);
-  }
-  function buyUpgrade(type) {
-    if (type === 'oven') {
-      const cost = ovenLvl * 30;
-      if (pzCoins >= cost) { pzCoins -= cost; ovenLvl++; }
-      else { alert('Nicht genug Geld! Bediene mehr Gäste.'); return; }
-    } else if (type === 'shake') {
-      const cost = (shakeLvl + 1) * 50;
-      if (pzCoins >= cost) { pzCoins -= cost; shakeLvl++; }
-      else { alert('Nicht genug Geld! Bediene mehr Gäste.'); return; }
-    } else if (type === 'vip') {
-      const cost = (vipLvl + 1) * 100;
-      if (pzCoins >= cost) { pzCoins -= cost; vipLvl++; }
-      else { alert('Nicht genug Geld! Bediene mehr Gäste.'); return; }
+
+  function buildGuestMesh(type) {
+    while(guestGroup.children.length > 0) guestGroup.remove(guestGroup.children[0]);
+    let bodyColor = 0xffffff, headColor = 0xffffff;
+    if (type === 'girl') { bodyColor = 0xf06292; headColor = 0xffccbc; }
+    else if (type === 'dog') { bodyColor = 0xa1887f; headColor = 0xbcaaa4; }
+    else if (type === 'bunny') { bodyColor = 0xf8bbd0; headColor = 0xffffff; }
+
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 1.1, 16), new THREE.MeshLambertMaterial({ color: bodyColor }));
+    body.position.y = 0.65;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 16), new THREE.MeshLambertMaterial({ color: headColor }));
+    head.position.y = 1.45;
+    guestGroup.add(body, head);
+
+    if (type === 'girl') {
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.35, 8), new THREE.MeshLambertMaterial({ color: 0xffd700 }));
+      crown.position.y = 1.98;
+      guestGroup.add(crown);
+    } else if (type === 'panda') {
+      const ear1 = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), new THREE.MeshLambertMaterial({ color: 0x111111 }));
+      ear1.position.set(-0.32, 1.82, 0);
+      const ear2 = ear1.clone(); ear2.position.x = 0.32;
+      guestGroup.add(ear1, ear2);
     }
-    savePizzaData();
-    updatePizzaUI();
-    nextPizzaGuest();
+    guestGroup.position.set(0, 0.1, 4.5);
+  }
+
+  function spawn3DGuest() {
+    currentGuest3D = guests3DList[Math.floor(Math.random() * guests3DList.length)];
+    buildGuestMesh(currentGuest3D.type);
+    patience = 100;
+    pizzaState = 'none';
+    bakeProgress = 0;
+    pizzaMesh.visible = false;
+    const reward = (currentGuest3D.base + (s3Lvl * 12)) * (1 + v3Lvl);
+    document.getElementById('pz3OrderBanner').innerText = `${currentGuest3D.name}: ${currentGuest3D.dish} (+${reward} €)`;
+    document.getElementById('bakeStatus3D').innerText = 'Bereit';
+  }
+
+  function actionBake3D() {
+    if (pizzaState !== 'none') return;
+    pizzaState = 'baking';
+    chefTargetX = -2.1;
+    ovenGlow.material.color.setHex(0xff6d00);
+  }
+
+  function actionServe3D() {
+    if (pizzaState !== 'ready' || !currentGuest3D) return;
+    chefTargetX = 0;
+    const reward = (currentGuest3D.base + (s3Lvl * 12)) * (1 + v3Lvl);
+    const tip = patience > 50 ? 5 : 0;
+    p3Coins += (reward + tip);
+    p3Served++;
+    save3DData();
+    update3DStats();
+    spawn3DGuest();
+  }
+
+  function buy3DUpgrade(type) {
+    if (type === 'oven') {
+      const c = o3Lvl * 30;
+      if (p3Coins >= c) { p3Coins -= c; o3Lvl++; } else return alert('Nicht genug Geld!');
+    } else if (type === 'shake') {
+      const c = (s3Lvl + 1) * 50;
+      if (p3Coins >= c) { p3Coins -= c; s3Lvl++; } else return alert('Nicht genug Geld!');
+    } else if (type === 'vip') {
+      const c = (v3Lvl + 1) * 100;
+      if (p3Coins >= c) { p3Coins -= c; v3Lvl++; } else return alert('Nicht genug Geld!');
+    }
+    save3DData();
+    update3DUpgradesVisual();
+    update3DStats();
+  }
+
+  function update3DUpgradesVisual() {
+    if (shakeMesh) shakeMesh.visible = s3Lvl > 0;
+    if (vipTableMesh) vipTableMesh.visible = v3Lvl > 0;
+  }
+
+  function save3DData() {
+    localStorage.setItem('pzCoins', p3Coins);
+    localStorage.setItem('pzServed', p3Served);
+    localStorage.setItem('pzOven', o3Lvl);
+    localStorage.setItem('pzShake', s3Lvl);
+    localStorage.setItem('pzVip', v3Lvl);
+  }
+
+  function update3DStats() {
+    document.getElementById('pz3Coins').innerText = p3Coins;
+    document.getElementById('pz3Level').innerText = o3Lvl + s3Lvl + v3Lvl;
+    document.getElementById('pz3Served').innerText = p3Served;
+    document.getElementById('u3Oven').innerText = o3Lvl;
+    document.getElementById('u3Shake').innerText = s3Lvl;
+    document.getElementById('u3Vip').innerText = v3Lvl;
+    document.getElementById('b3Oven').innerText = (o3Lvl * 30) + ' €';
+    document.getElementById('b3Shake').innerText = ((s3Lvl + 1) * 50) + ' €';
+    document.getElementById('b3Vip').innerText = ((v3Lvl + 1) * 100) + ' €';
+  }
+
+  function animate3D() {
+    if (!p3Active) return;
+    requestAnimationFrame(animate3D);
+
+    chefGroup.position.x += (chefTargetX - chefGroup.position.x) * 0.1;
+    chefGroup.position.y = 0.1 + Math.abs(Math.sin(Date.now() * 0.008)) * 0.06;
+
+    if (guestGroup.position.z > guestTargetZ) {
+      guestGroup.position.z -= 0.05;
+      guestGroup.position.y = 0.1 + Math.abs(Math.sin(Date.now() * 0.01)) * 0.08;
+    }
+
+    if (pizzaState === 'baking') {
+      bakeProgress += 0.6 + (o3Lvl * 0.45);
+      document.getElementById('bakeStatus3D').innerText = Math.min(100, Math.floor(bakeProgress)) + '%';
+      if (bakeProgress >= 100) {
+        pizzaState = 'ready';
+        chefTargetX = 0;
+        ovenGlow.material.color.setHex(0x333333);
+        pizzaMesh.visible = true;
+        document.getElementById('bakeStatus3D').innerText = 'Fertig! ✅';
+      }
+    }
+
+    if (currentGuest3D && guestGroup.position.z <= guestTargetZ + 0.1) {
+      patience -= 0.06;
+      const bar = document.getElementById('pz3TimerBar');
+      bar.style.width = Math.max(0, patience) + '%';
+      bar.style.background = patience > 40 ? '#4caf50' : '#f44336';
+      if (patience <= 0) spawn3DGuest();
+    }
+
+    renderer3D.render(scene3D, camera3D);
   }
 </script>
+
 
 
 </body>
