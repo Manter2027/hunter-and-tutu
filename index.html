@@ -453,7 +453,7 @@
 
     // توليد الأسماك والذهب والعقبات
     frameCount++;
-    if (frameCount % 75 === 0) {
+    if (frameCount % 105 === 0) {
       const rand = Math.random();
       if (rand < 0.45) items.push({ x: 460, y: 120 + Math.random()*50, type: '🐟', pts: 10 });
       else if (rand < 0.75) items.push({ x: 460, y: 110 + Math.random()*50, type: '🪙', pts: 20 });
@@ -463,7 +463,7 @@
     // تحريك العناصر وفحص التصادم
     for (let i = items.length - 1; i >= 0; i--) {
       let it = items[i];
-      it.x -= 4.5;
+      it.x -= 3.2;
       ctx.font = '26px Arial';
       ctx.fillText(it.type, it.x, it.y + 25);
 
