@@ -3,51 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tutu & Hunter 3D-Block Pizzeria</title>
+  <title>Tutu & Hunter Pizzeria</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
-    body { background: #1e1e2e; color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
+    body { background: #1e1e2e; color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
     .top-bar { width: 100%; max-width: 960px; background: #2b2d42; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 4px solid #ff8c42; }
     .stat-box { background: #1a1b26; padding: 6px 14px; border-radius: 12px; font-weight: bold; font-size: 0.95rem; border: 2px solid #414868; }
-    .btn { padding: 8px 16px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: 0.2s; }
+    .btn { padding: 8px 16px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
     .btn-shop { background: linear-gradient(135deg, #ff9e00, #ff6f00); color: white; }
     .btn-back { background: #ef233c; color: white; text-decoration: none; }
-    .game-wrap { position: relative; margin: 12px auto; border: 5px solid #ff8c42; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 35px rgba(0,0,0,0.6); max-width: 96vw; }
+    .game-wrap { margin: 12px auto; border: 5px solid #ff8c42; border-radius: 16px; overflow: hidden; max-width: 96vw; }
     canvas { display: block; background: #d7ccc8; max-width: 100%; height: auto; cursor: pointer; }
     .controls-hint { background: #2b2d42; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; color: #ffd166; margin-bottom: 10px; text-align: center; }
     .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
-    .modal-card { background: #fff8f0; color: #333; width: 92%; max-width: 520px; border-radius: 20px; padding: 20px; border: 4px solid #ff8c42; max-height: 88vh; overflow-y: auto; }
+    .modal-card { background: #fff8f0; color: #333; width: 92%; max-width: 500px; border-radius: 20px; padding: 20px; border: 4px solid #ff8c42; }
     .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: white; border-radius: 12px; margin-bottom: 10px; border: 2px solid #ffe0b2; }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <div class="stat-box">🪙 Geld: <span id="uiCoins" style="color:#ffd166;">0</span> €</div>
-      <div class="stat-box">⭐ Bewertung: <span id="uiStars" style="color:#ff9e00;">⭐</span></div>
-      <div class="stat-box">🎯 Ziel: <span id="uiGoal">0 / 10 Gäste</span></div>
+      <div class="stat-box">🪙 Geld: <span id="uiCoins" style="color:#ffd166;">25</span> €</div>
+      <div class="stat-box">⭐ Sterne: <span id="uiStars" style="color:#ff9e00;">⭐</span></div>
+      <div class="stat-box">🎯 Ziel: <span id="uiGoal">0 / 8 Gäste</span></div>
     </div>
     <div style="display:flex; gap:8px;">
-      <button class="btn btn-shop" onclick="openShop()">🛒 Shop & Ausbau</button>
+      <button class="btn btn-shop" onclick="toggleShop(true)">🛒 Shop & Ausbau</button>
       <a href="index.html" class="btn btn-back">🏠 Zurück</a>
     </div>
   </div>
-  <div class="game-wrap">
-    <canvas id="gameCanvas" width="900" height="540"></canvas>
-  </div>
-  <div class="controls-hint">
-    🕹️ Steuerung: Klicke irgendwo ins Restaurant oder nutze Pfeiltasten / WASD! | Gehe zum Ofen, hole das Essen & bringe es zum Gast!
-  </div>
+  <div class="game-wrap"><canvas id="gameCanvas" width="900" height="540"></canvas></div>
+  <div class="controls-hint">🕹️ Klicke ins Restaurant oder nutze Pfeiltasten / WASD! Gehe zum Ofen & bringe das Essen zum Gast!</div>
   <div id="shopModal" class="modal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h2 style="color:#e65100;">🛒 Restaurant-Shop & Upgrades</h2>
-        <button class="btn" style="background:#ef233c; color:white;" onclick="closeShop()">✖</button>
+        <h2 style="color:#e65100;">🛒 Restaurant-Shop</h2>
+        <button class="btn" style="background:#ef233c; color:white;" onclick="toggleShop(false)">✖</button>
       </div>
       <div id="shopList"></div>
     </div>
   </div>
-
 <script>
   const GAME_CONFIG = {
     playerSpeed: 3.4,
@@ -70,11 +65,7 @@
   let hunter = { x: 140, y: 340, tx: 140, ty: 340, carrying: null, walkAnim: 0 };
   let oven = { x: 90, y: 110, progress: 0, state: 'empty' };
   let iceMachine = { x: 90, y: 230, progress: 0, state: 'empty' };
-  const allTableSpots = [
-    { x: 470, y: 140 }, { x: 680, y: 140 },
-    { x: 470, y: 310 }, { x: 680, y: 310 },
-    { x: 470, y: 450 }, { x: 680, y: 450 }
-  ];
+  const allTableSpots = [{x:470,y:140},{x:680,y:140},{x:470,y:310},{x:680,y:310},{x:470,y:450},{x:680,y:450}];
   let seats = [], queue = [], floatingTexts = [], spawnTimer = 0;
   const guestTemplates = [
     { name: 'Mara die Pupsi', shirt: '#f06292', skin: '#ffccbc', hair: '#ffd54f', isPanda: false },
@@ -92,33 +83,20 @@
   function addFloatText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 60 }); }
   function drawRobloxChar(c, x, y, walkPhase, carryingItem) {
     const swing = Math.sin(walkPhase) * 6;
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.ellipse(x, y + 26, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#37474f';
-    ctx.fillRect(x - 11, y + 10 + swing * 0.5, 9, 14);
-    ctx.fillRect(x + 2, y + 10 - swing * 0.5, 9, 14);
-    ctx.fillStyle = c.shirt;
-    ctx.fillRect(x - 13, y - 10, 26, 22);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y + 26, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#37474f'; ctx.fillRect(x - 11, y + 10 + swing * 0.5, 9, 14); ctx.fillRect(x + 2, y + 10 - swing * 0.5, 9, 14);
+    ctx.fillStyle = c.shirt; ctx.fillRect(x - 13, y - 10, 26, 22);
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 13, y - 10, 26, 22);
     ctx.fillStyle = c.skin;
-    if (carryingItem) {
-      ctx.fillRect(x - 19, y - 22, 6, 16); ctx.fillRect(x + 13, y - 22, 6, 16);
-    } else {
-      ctx.fillRect(x - 19, y - 8 - swing * 0.6, 6, 16); ctx.fillRect(x + 13, y - 8 + swing * 0.6, 6, 16);
-    }
-    ctx.fillStyle = c.skin;
-    ctx.fillRect(x - 12, y - 32, 24, 22); ctx.strokeRect(x - 12, y - 32, 24, 22);
+    if (carryingItem) { ctx.fillRect(x - 19, y - 22, 6, 16); ctx.fillRect(x + 13, y - 22, 6, 16); }
+    else { ctx.fillRect(x - 19, y - 8 - swing * 0.6, 6, 16); ctx.fillRect(x + 13, y - 8 + swing * 0.6, 6, 16); }
+    ctx.fillStyle = c.skin; ctx.fillRect(x - 12, y - 32, 24, 22); ctx.strokeRect(x - 12, y - 32, 24, 22);
     ctx.fillStyle = c.hair;
     if (c.isPanda) { ctx.fillRect(x - 14, y - 37, 7, 7); ctx.fillRect(x + 7, y - 37, 7, 7); }
     else { ctx.fillRect(x - 12, y - 35, 24, 6); }
-    ctx.fillStyle = '#111';
-    ctx.fillRect(x - 7, y - 23, 3, 4); ctx.fillRect(x + 4, y - 23, 3, 4);
-    ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#111'; ctx.fillText(c.name, x, y - 40);
-    if (carryingItem) {
-      ctx.font = '22px Arial';
-      ctx.fillText(carryingItem === 'pizza' ? '🍕' : '🍦', x, y - 25);
-    }
+    ctx.fillStyle = '#111'; ctx.fillRect(x - 7, y - 23, 3, 4); ctx.fillRect(x + 4, y - 23, 3, 4);
+    ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#111'; ctx.fillText(c.name, x, y - 40);
+    if (carryingItem) { ctx.font = '22px Arial'; ctx.fillText(carryingItem === 'pizza' ? '🍕' : '🍦', x, y - 25); }
   }
   const keys = {};
   window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
@@ -128,45 +106,23 @@
     player.tx = (e.clientX - rect.left) * (canvas.width / rect.width);
     player.ty = (e.clientY - rect.top) * (canvas.height / rect.height);
   });
-  function toggleShop(show) {
-    document.getElementById('shopModal').style.display = show ? 'flex' : 'none';
-    if (show) renderShop();
-  }
+  function toggleShop(show) { document.getElementById('shopModal').style.display = show ? 'flex' : 'none'; if (show) renderShop(); }
   function renderShop() {
     const list = document.getElementById('shopList');
-    const nextTableCost = GAME_CONFIG.tableCost * (state.tables - 1);
-    const nextOvenCost = GAME_CONFIG.fastOvenCost * state.ovenLevel;
+    const tCost = GAME_CONFIG.tableCost * (state.tables - 1);
+    const oCost = GAME_CONFIG.fastOvenCost * state.ovenLevel;
     list.innerHTML = `
-      <div class="shop-item">
-        <div><strong>🪑 Neuer Tisch & Sitzplatz</strong> (${state.tables}/6)<br><small>Mehr Gäste aus der Warteschlange bedienen</small></div>
-        <button class="btn btn-shop" onclick="buyUpgrade('table')">${state.tables >= 6 ? 'Max' : nextTableCost + ' €'}</button>
-      </div>
-      <div class="shop-item">
-        <div><strong>🍦 Eismaschine</strong> (${state.hasIceMachine ? 'Gekauft ✅' : 'Neu!'})<br><small>Schaltet Eis-Bestellungen (+${GAME_CONFIG.iceCreamPrice} €) frei</small></div>
-        <button class="btn btn-shop" onclick="buyUpgrade('ice')">${state.hasIceMachine ? 'Aktiv' : GAME_CONFIG.iceMachineCost + ' €'}</button>
-      </div>
-      <div class="shop-item">
-        <div><strong>🔥 Turbo-Pizzaofen</strong> (Stufe ${state.ovenLevel})<br><small>Backt Pizzen deutlich schneller</small></div>
-        <button class="btn btn-shop" onclick="buyUpgrade('oven')">${nextOvenCost + ' €'}</button>
-      </div>
-      <div class="shop-item">
-        <div><strong>🐈 Hunter als Kellner einstellen</strong> (${state.hasHunter ? 'Aktiv ✅' : 'Helfer'})<br><small>Hunter serviert automatisch an die Tische!</small></div>
-        <button class="btn btn-shop" onclick="buyUpgrade('hunter')">${state.hasHunter ? 'Aktiv' : GAME_CONFIG.hireHunterCost + ' €'}</button>
-      </div>
+      <div class="shop-item"><div><strong>🪑 Neuer Tisch</strong> (${state.tables}/6)</div><button class="btn btn-shop" onclick="buyUpgrade('table')">${state.tables >= 6 ? 'Max' : tCost + ' €'}</button></div>
+      <div class="shop-item"><div><strong>🍦 Eismaschine</strong> (${state.hasIceMachine ? 'Aktiv ✅' : 'Neu'})</div><button class="btn btn-shop" onclick="buyUpgrade('ice')">${state.hasIceMachine ? 'Aktiv' : GAME_CONFIG.iceMachineCost + ' €'}</button></div>
+      <div class="shop-item"><div><strong>🔥 Turbo-Ofen</strong> (Stufe ${state.ovenLevel})</div><button class="btn btn-shop" onclick="buyUpgrade('oven')">${oCost + ' €'}</button></div>
+      <div class="shop-item"><div><strong>🐈 Hunter als Helfer</strong> (${state.hasHunter ? 'Aktiv ✅' : 'Kellner'})</div><button class="btn btn-shop" onclick="buyUpgrade('hunter')">${state.hasHunter ? 'Aktiv' : GAME_CONFIG.hireHunterCost + ' €'}</button></div>
     `;
   }
   function buyUpgrade(type) {
-    if (type === 'table' && state.tables < 6) {
-      const cost = GAME_CONFIG.tableCost * (state.tables - 1);
-      if (state.coins >= cost) { state.coins -= cost; state.tables++; initSeats(); }
-    } else if (type === 'ice' && !state.hasIceMachine) {
-      if (state.coins >= GAME_CONFIG.iceMachineCost) { state.coins -= GAME_CONFIG.iceMachineCost; state.hasIceMachine = true; }
-    } else if (type === 'oven') {
-      const cost = GAME_CONFIG.fastOvenCost * state.ovenLevel;
-      if (state.coins >= cost) { state.coins -= cost; state.ovenLevel++; }
-    } else if (type === 'hunter' && !state.hasHunter) {
-      if (state.coins >= GAME_CONFIG.hireHunterCost) { state.coins -= GAME_CONFIG.hireHunterCost; state.hasHunter = true; }
-    }
+    if (type === 'table' && state.tables < 6) { const c = GAME_CONFIG.tableCost * (state.tables - 1); if (state.coins >= c) { state.coins -= c; state.tables++; initSeats(); } }
+    else if (type === 'ice' && !state.hasIceMachine) { if (state.coins >= GAME_CONFIG.iceMachineCost) { state.coins -= GAME_CONFIG.iceMachineCost; state.hasIceMachine = true; } }
+    else if (type === 'oven') { const c = GAME_CONFIG.fastOvenCost * state.ovenLevel; if (state.coins >= c) { state.coins -= c; state.ovenLevel++; } }
+    else if (type === 'hunter' && !state.hasHunter) { if (state.coins >= GAME_CONFIG.hireHunterCost) { state.coins -= GAME_CONFIG.hireHunterCost; state.hasHunter = true; } }
     saveGame(); renderShop(); updateUI();
   }
   function updateUI() {
@@ -213,16 +169,11 @@
     }
     if (state.hasHunter) {
       if (!hunter.carrying) {
-        if (oven.state === 'ready') {
-          if (moveTowards(hunter, oven.x + 35, oven.y, GAME_CONFIG.helperSpeed)) { hunter.carrying = 'pizza'; oven.state = 'empty'; oven.progress = 0; }
-        } else if (state.hasIceMachine && iceMachine.state === 'ready') {
-          if (moveTowards(hunter, iceMachine.x + 35, iceMachine.y, GAME_CONFIG.helperSpeed)) { hunter.carrying = 'ice'; iceMachine.state = 'empty'; iceMachine.progress = 0; }
-        }
+        if (oven.state === 'ready' && moveTowards(hunter, oven.x + 35, oven.y, GAME_CONFIG.helperSpeed)) { hunter.carrying = 'pizza'; oven.state = 'empty'; oven.progress = 0; }
+        else if (state.hasIceMachine && iceMachine.state === 'ready' && moveTowards(hunter, iceMachine.x + 35, iceMachine.y, GAME_CONFIG.helperSpeed)) { hunter.carrying = 'ice'; iceMachine.state = 'empty'; iceMachine.progress = 0; }
       } else {
-        const targetSeat = seats.find(s => s.guest && s.guest.state === 'waiting' && s.guest.order === hunter.carrying);
-        if (targetSeat && moveTowards(hunter, targetSeat.x - 35, targetSeat.y, GAME_CONFIG.helperSpeed)) {
-          targetSeat.guest.state = 'eating'; targetSeat.guest.eatTimer = 180; hunter.carrying = null;
-        }
+        const ts = seats.find(s => s.guest && s.guest.state === 'waiting' && s.guest.order === hunter.carrying);
+        if (ts && moveTowards(hunter, ts.x - 35, ts.y, GAME_CONFIG.helperSpeed)) { ts.guest.state = 'eating'; ts.guest.eatTimer = 180; hunter.carrying = null; }
       }
     }
     spawnTimer++;
@@ -230,9 +181,7 @@
     queue.forEach((g, idx) => moveTowards(g, 310, 220 + idx * 65, 2.2));
     if (queue.length > 0) {
       const freeSeat = seats.find(s => !s.guest && s.money === 0);
-      if (freeSeat && Math.hypot(queue[0].x - 310, queue[0].y - 220) < 10) {
-        const g = queue.shift(); g.state = 'toSeat'; freeSeat.guest = g;
-      }
+      if (freeSeat && Math.hypot(queue[0].x - 310, queue[0].y - 220) < 10) { const g = queue.shift(); g.state = 'toSeat'; freeSeat.guest = g; }
     }
     seats.forEach(s => {
       if (s.guest) {
@@ -242,129 +191,7 @@
           if (player.carrying === g.order && Math.hypot(player.x - s.x, player.y - s.y) < 70) { player.carrying = null; g.state = 'eating'; g.eatTimer = 180; }
         } else if (g.state === 'eating') {
           g.eatTimer--;
-          if (g.eatTimer <= 0) {
-            s.money = g.order === 'ice' ? GAME_CONFIG.pizzaPrice : GAME_CONFIG.iceCreamPrice;
-            s.guest = null; state.served++; saveGame(); updateUI();
-          }
-        }
-      }
-      if (s.money > 0 && Math.hypot(player.x - s.x, player.y - s.y) < 70) {
-        state.coins += s.money; addFloatText(s.x, s.y - 20, `+${s.money} €`, '#2e7d32'); s.money = 0; saveGame(); updateUI();
-      }
-    });
-  }
-  function drawScene() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#eceff1'; ctx.fillRect(0, 0, 260, 540);
-    ctx.fillStyle = '#cfd8dc';
-    for (let y = 0; y < 540; y += 40) for (let x = (y/40)%2*40; x < 260; x += 80) ctx.fillRect(x, y, 40, 40);
-    ctx.fillStyle = '#455a64'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'left'; ctx.fillText('👨‍🍳 KÜCHE', 15, 25);
-    ctx.fillStyle = '#ffe0b2'; ctx.fillRect(260, 0, 640, 540);
-    ctx.fillStyle = '#8d6e63'; ctx.fillRect(256, 0, 8, 180); ctx.fillRect(256, 320, 8, 220);
-    ctx.fillStyle = '#bf360c'; ctx.fillText('🍽️ SPEISESAAL & WARTESCHLANGE', 380, 25);
-    ctx.fillStyle = 'rgba(255,152,0,0.18)'; ctx.fillRect(275, 190, 70, 320);
-    ctx.fillStyle = '#e65100'; ctx.font = 'bold 11px Arial'; ctx.fillText('🚪 Eingang', 280, 525);
-    ctx.fillStyle = '#b71c1c'; ctx.fillRect(oven.x - 35, oven.y - 30, 70, 60);
-    ctx.fillStyle = oven.state === 'baking' ? '#ff9100' : (oven.state === 'ready' ? '#4caf50' : '#212121');
-    ctx.fillRect(oven.x - 22, oven.y - 12, 44, 28);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.fillText('🔥 Ofen', oven.x, oven.y - 36);
-    if (oven.state === 'baking') {
-      ctx.fillStyle = '#333'; ctx.fillRect(oven.x - 25, oven.y + 35, 50, 7);
-      ctx.fillStyle = '#4caf50'; ctx.fillRect(oven.x - 25, oven.y + 35, oven.progress * 0.5, 7);
-    } else if (oven.state === 'ready') { ctx.font = '24px Arial'; ctx.fillText('🍕', oven.x, oven.y + 10); }
-    if (state.hasIceMachine) {
-      ctx.fillStyle = '#ec407a'; ctx.fillRect(iceMachine.x - 30, iceMachine.y - 28, 60, 56);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.fillText('🍦 Eis', iceMachine.x, iceMachine.y - 34);
-      if (iceMachine.state === 'baking') {
-        ctx.fillStyle = '#333'; ctx.fillRect(iceMachine.x - 25, iceMachine.y + 32, 50, 7);
-        ctx.fillStyle = '#00e5ff'; ctx.fillRect(iceMachine.x - 25, iceMachine.y + 32, iceMachine.progress * 0.5, 7);
-      } else if (iceMachine.state === 'ready') { ctx.font = '24px Arial'; ctx.fillText('🍦', iceMachine.x, iceMachine.y + 10); }
-    }
-    seats.forEach(s => {
-      ctx.fillStyle = '#795548'; ctx.beginPath(); ctx.arc(s.x, s.y, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#4e342e'; ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = '#a1887f'; ctx.fillRect(s.x + 26, s.y - 12, 16, 24);
-      if (s.guest) {
-        drawRobloxChar(s.guest, s.guest.x, s.guest.y, s.guest.walkAnim, null);
-        if (s.guest.state === 'waiting') {
-          ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(s.guest.x + 22, s.guest.y - 38, 16, 0, Math.PI * 2); ctx.fill();
-          ctx.font = '18px Arial'; ctx.fillText(s.guest.order === 'pizza' ? '🍕' : '🍦', s.guest.x + 22, s.guest.y - 32);
-        } else if (s.guest.state === 'eating') { ctx.font = '20px Arial'; ctx.fillText(s.guest.order === 'pizza' ? '🍕' : '🍦', s.x, s.y + 6); }
-      }
-      if (s.money > 0) { ctx.font = '22px Arial'; ctx.fillText('🪙', s.x, s.y + 7); }
-    });
-    queue.forEach(g => drawRobloxChar(g, g.x, g.y, g.walkAnim, null));
-    if (state.hasHunter) drawRobloxChar({ name: 'Hunter', shirt: '#29b6f6', skin: '#ffb300', hair: '#ff8f00' }, hunter.x, hunter.y, hunter.walkAnim, hunter.carrying);
-    drawRobloxChar({ name: 'Tutu', shirt: '#ff9800', skin: '#ff7043', hair: '#e65100' }, player.x, player.y, player.walkAnim, player.carrying);
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-      const ft = floatingTexts[i]; ft.y -= 0.7; ft.life--;
-      ctx.font = 'bold 16px Arial'; ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
-      if (ft.life <= 0) floatingTexts.splice(i, 1);
-    }
-  }
-  function gameLoop() { updateLogic(); drawScene(); requestAnimationFrame(gameLoop); }
-  initSeats(); updateUI(); spawnQueueGuest(); gameLoop();
-</script>
-  function updateLogic() {
-    let moved = false;
-    if (keys['arrowup'] || keys['w']) { player.y -= GAME_CONFIG.playerSpeed; player.ty = player.y; moved = true; }
-    if (keys['arrowdown'] || keys['s']) { player.y += GAME_CONFIG.playerSpeed; player.ty = player.y; moved = true; }
-    if (keys['arrowleft'] || keys['a']) { player.x -= GAME_CONFIG.playerSpeed; player.tx = player.x; moved = true; }
-    if (keys['arrowright'] || keys['d']) { player.x += GAME_CONFIG.playerSpeed; player.tx = player.x; moved = true; }
-    if (!moved && !moveTowards(player, player.tx, player.ty, GAME_CONFIG.playerSpeed)) moved = true;
-    if (moved) player.walkAnim += 0.22;
-    player.x = Math.max(40, Math.min(860, player.x)); player.y = Math.max(60, Math.min(500, player.y));
-    if (Math.hypot(player.x - oven.x, player.y - oven.y) < 65) {
-      if (oven.state === 'empty') { oven.state = 'baking'; oven.progress = 0; }
-      else if (oven.state === 'ready' && !player.carrying) { player.carrying = 'pizza'; oven.state = 'empty'; oven.progress = 0; }
-    }
-    if (oven.state === 'baking') {
-      oven.progress += (100 / (GAME_CONFIG.ovenBakeSeconds * 60)) * (1 + (state.ovenLevel - 1) * 0.35);
-      if (oven.progress >= 100) { oven.progress = 100; oven.state = 'ready'; }
-    }
-    if (state.hasIceMachine && Math.hypot(player.x - iceMachine.x, player.y - iceMachine.y) < 65) {
-      if (iceMachine.state === 'empty') { iceMachine.state = 'baking'; iceMachine.progress = 0; }
-      else if (iceMachine.state === 'ready' && !player.carrying) { player.carrying = 'ice'; iceMachine.state = 'empty'; iceMachine.progress = 0; }
-    }
-    if (iceMachine.state === 'baking') {
-      iceMachine.progress += (100 / (GAME_CONFIG.iceCreamSeconds * 60));
-      if (iceMachine.progress >= 100) { iceMachine.progress = 100; iceMachine.state = 'ready'; }
-    }
-    if (state.hasHunter) {
-      if (!hunter.carrying) {
-        if (oven.state === 'ready') {
-          if (moveTowards(hunter, oven.x + 35, oven.y, GAME_CONFIG.helperSpeed)) { hunter.carrying = 'pizza'; oven.state = 'empty'; oven.progress = 0; }
-        } else if (state.hasIceMachine && iceMachine.state === 'ready') {
-          if (moveTowards(hunter, iceMachine.x + 35, iceMachine.y, GAME_CONFIG.helperSpeed)) { hunter.carrying = 'ice'; iceMachine.state = 'empty'; iceMachine.progress = 0; }
-        }
-      } else {
-        const targetSeat = seats.find(s => s.guest && s.guest.state === 'waiting' && s.guest.order === hunter.carrying);
-        if (targetSeat && moveTowards(hunter, targetSeat.x - 35, targetSeat.y, GAME_CONFIG.helperSpeed)) {
-          targetSeat.guest.state = 'eating'; targetSeat.guest.eatTimer = 180; hunter.carrying = null;
-        }
-      }
-    }
-    spawnTimer++;
-    if (spawnTimer > 150) { spawnQueueGuest(); spawnTimer = 0; }
-    queue.forEach((g, idx) => moveTowards(g, 310, 220 + idx * 65, 2.2));
-    if (queue.length > 0) {
-      const freeSeat = seats.find(s => !s.guest && s.money === 0);
-      if (freeSeat && Math.hypot(queue[0].x - 310, queue[0].y - 220) < 10) {
-        const g = queue.shift(); g.state = 'toSeat'; freeSeat.guest = g;
-      }
-    }
-    seats.forEach(s => {
-      if (s.guest) {
-        const g = s.guest;
-        if (g.state === 'toSeat') { if (moveTowards(g, s.x + 32, s.y, 2.4)) g.state = 'waiting'; }
-        else if (g.state === 'waiting') {
-          if (player.carrying === g.order && Math.hypot(player.x - s.x, player.y - s.y) < 70) { player.carrying = null; g.state = 'eating'; g.eatTimer = 180; }
-        } else if (g.state === 'eating') {
-          g.eatTimer--;
-          if (g.eatTimer <= 0) {
-            s.money = g.order === 'ice' ? GAME_CONFIG.pizzaPrice : GAME_CONFIG.iceCreamPrice;
-            s.guest = null; state.served++; saveGame(); updateUI();
-          }
+          if (g.eatTimer <= 0) { s.money = g.order === 'ice' ? GAME_CONFIG.pizzaPrice : GAME_CONFIG.iceCreamPrice; s.guest = null; state.served++; saveGame(); updateUI(); }
         }
       }
       if (s.money > 0 && Math.hypot(player.x - s.x, player.y - s.y) < 70) {
