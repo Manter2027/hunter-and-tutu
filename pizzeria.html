@@ -1,16 +1,41 @@
-<script>
-  const CONFIG = {
-    playerBaseSpeed: 3.8,
-    workerBaseSpeed: 2.7,
-    pizzaCookTime: 3.5,
-    iceCookTime: 2.5,
-    guestPatienceSeconds: 26,
-    pizzaPrice: 22,
-    icePrice: 18,
-    maxStack: 4
-  };
-  const canvas = document.getElementById('canteenCanvas');
-  const ctx = canvas.getContext('2d');
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Pizzeria Game</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #222;
+    }
+    canvas {
+      background-color: #fff;
+      border: 2px solid #000;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="canteenCanvas" width="900" height="600"></canvas>
+
+  <script>
+    const CONFIG = {
+      playerBaseSpeed: 3.8,
+      workerBaseSpeed: 2.7,
+      pizzaCookTime: 3.5,
+      iceCookTime: 2.5,
+      guestPatienceSeconds: 26,
+      pizzaPrice: 22,
+      icePrice: 18,
+      maxStack: 4
+    };
+    const canvas = document.getElementById('canteenCanvas');
+    const ctx = canvas.getContext('2d');
+
   let save = JSON.parse(localStorage.getItem('canteenRushSave')) || {
     coins: 40, served: 0, angry: 0, reputation: 1.5,
     speedLvl: 1, machineLvl: 1, capacityLvl: 1,
