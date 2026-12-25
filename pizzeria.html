@@ -964,7 +964,7 @@
       if (stock > 0) { ctx.font = '22px Arial'; ctx.textAlign = 'center'; ctx.fillText('☕', x, y + 17); }
     }
 
-    function drawIceMachine(x, y, stock, timer) {
+       function drawIceMachine(x, y, stock, timer) {
       draw3DBox(x, y + 15, 74, 30, 14, '#f8bbd0', '#ad1457', '#880e4f');
       draw3DBox(x, y - 11, 52, 38, 11, '#ffffff', '#fce4ec', '#f48fb1');
       ctx.fillStyle = '#ff80ab'; ctx.fillRect(x - 17, y - 41, 14, 13);
@@ -972,25 +972,25 @@
       ctx.fillStyle = '#37474f'; ctx.fillRect(x - 11, y - 15, 22, 6);
       if (timer > 0) {
         ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
-        ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 26, y + 3
-Use code with caution.
-3, 52 * timer, 6);
-}
-if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍦', x, y + 17); }
-}
-function drawJuiceMachine(x, y, stock, timer) {
-draw3DBox(x, y + 15, 74, 30, 14, '#c8e6c9', '#2e7d32', '#1b5e20');
-draw3DBox(x, y - 10, 50, 34, 11, '#e8f5e9', '#a5d6a7', '#66bb6a');
-ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-ctx.beginPath(); ctx.arc(x, y - 28, 16, Math.PI, 0); ctx.fill(); ctx.stroke();
-ctx.fillStyle = '#ff9800';
-ctx.beginPath(); ctx.arc(x - 5, y - 31, 5, 0, Math.PI2); ctx.arc(x + 5, y - 31, 5, 0, Math.PI2); ctx.arc(x, y - 36, 5, 0, Math.PI*2); ctx.fill();
-if (timer > 0) {
-ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
-ctx.fillStyle = '#76ff03'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
-}
-if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍹', x, y + 17); }
-}
+        ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
+      }
+      if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍦', x, y + 17); }
+    }
+
+    function drawJuiceMachine(x, y, stock, timer) {
+      draw3DBox(x, y + 15, 74, 30, 14, '#c8e6c9', '#2e7d32', '#1b5e20');
+      draw3DBox(x, y - 10, 50, 34, 11, '#e8f5e9', '#a5d6a7', '#66bb6a');
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.beginPath(); ctx.arc(x, y - 28, 16, Math.PI, 0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff9800';
+      ctx.beginPath(); ctx.arc(x - 5, y - 31, 5, 0, Math.PI * 2); ctx.arc(x + 5, y - 31, 5, 0, Math.PI * 2); ctx.arc(x, y - 36, 5, 0, Math.PI * 2); ctx.fill();
+      if (timer > 0) {
+        ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
+        ctx.fillStyle = '#76ff03'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
+      }
+      if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍹', x, y + 17); }
+    }
+
 function drawCharacter(opts) {
 const { x, y, walk, stack, species, shirt, skin, hair, hat, trim, showName, isVip, hasGlasses, hasHat, mood } = opts;
 const sw = Math.sin(walk) * 5;
