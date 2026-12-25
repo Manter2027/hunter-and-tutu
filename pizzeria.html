@@ -13,131 +13,210 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      background: radial-gradient(circle at center, #2c1e16, #140d09);
+      background: radial-gradient(circle at center, #2c1e16, #120b07);
       color: #fff;
-      padding: 10px;
+      padding: 8px;
     }
     .game-wrapper {
       position: relative;
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
       border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      box-shadow: 0 22px 55px rgba(0,0,0,0.8);
       border: 4px solid #ffa000;
       background: #f5e6d3;
     }
     .hud-top {
       position: absolute;
-      top: 12px;
-      left: 14px;
-      right: 14px;
+      top: 10px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       pointer-events: none;
-      z-index: 10;
+      z-index: 15;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .money-pill {
+    .stats-card {
       pointer-events: auto;
-      background: rgba(33, 24, 20, 0.92);
+      background: rgba(30, 22, 18, 0.94);
       border: 2px solid #ffa000;
-      padding: 8px 16px;
-      border-radius: 50px;
-      font-size: 1.1rem;
-      font-weight: bold;
+      padding: 7px 14px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       gap: 12px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      font-weight: bold;
+      font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
-    .quest-banner {
-      background: #fffdf7;
-      color: #3e2723;
-      border: 3px solid #795548;
-      padding: 7px 20px;
-      border-radius: 16px;
-      text-align: center;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
-      max-width: 370px;
+    .combo-badge {
+      background: linear-gradient(135deg, #ff5722, #ff9800);
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      display: none;
+      animation: pulse 0.6s infinite alternate;
     }
-    .quest-title { font-weight: 800; font-size: 0.95rem; color: #3e2723; }
-    .quest-sub { font-size: 0.78rem; font-weight: bold; color: #2e7d32; margin-top: 2px; }
-    .hud-actions {
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+    .stage-box {
       pointer-events: auto;
-      display: flex;
-      gap: 6px;
+      background: #fffdf8;
+      color: #3e2723;
+      border: 3px solid #6d4c41;
+      padding: 6px 16px;
+      border-radius: 16px;
+      min-width: 270px;
+      max-width: 340px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+      text-align: center;
     }
+    .stage-header { font-weight: 800; font-size: 0.9rem; color: #bf360c; display: flex; justify-content: space-between; }
+    .prog-track {
+      width: 100%;
+      height: 10px;
+      background: #e0d4c8;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 4px 0;
+      border: 1px solid #bcaaa4;
+    }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb300, #00c853); transition: width 0.25s; }
+    .stage-next { font-size: 0.76rem; font-weight: bold; color: #2e7d32; }
+
+    .fever-box {
+      pointer-events: auto;
+      background: rgba(30, 22, 18, 0.94);
+      border: 2px solid #ffd54f;
+      padding: 6px 12px;
+      border-radius: 14px;
+      text-align: center;
+      min-width: 115px;
+    }
+    .fever-track { width: 100%; height: 8px; background: #4e342e; border-radius: 6px; overflow: hidden; margin-top: 3px; }
+    .fever-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9100, #ffd600); transition: width 0.2s; }
+
+    .hud-btns { pointer-events: auto; display: flex; gap: 6px; }
     .btn {
       border: none;
-      padding: 9px 14px;
+      padding: 9px 13px;
       border-radius: 13px;
       font-weight: bold;
       cursor: pointer;
       font-size: 0.9rem;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
       transition: transform 0.12s;
       text-decoration: none;
     }
     .btn:active { transform: scale(0.95); }
-    .btn-upg { background: linear-gradient(135deg, #ffb300, #ff6f00); color: #fff; }
-    .btn-sound { background: #6d4c41; color: #fff; padding: 9px 11px; }
-    .btn-forum { background: #4e342e; color: #fff; padding: 9px 12px; }
+    .btn-shop { background: linear-gradient(135deg, #ffb300, #ff6f00); color: #fff; font-size: 0.95rem; }
+    .btn-icon { background: #5d4037; color: #fff; padding: 9px 11px; }
     .btn-reset { background: #c62828; color: #fff; padding: 9px 11px; }
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      cursor: pointer;
-      touch-action: none;
-    }
-    .controls-bar {
+
+    canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: none; }
+    .bottom-bar {
       background: #3e2723;
       color: #ffe0b2;
       text-align: center;
-      padding: 8px;
-      font-size: 0.84rem;
+      padding: 7px;
+      font-size: 0.82rem;
     }
-    #upgModal {
+
+    /* نافذة المتجر المصور ونافذة التهنئة */
+    .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.82);
+      background: rgba(0,0,0,0.84);
       justify-content: center;
       align-items: center;
       z-index: 100;
+      padding: 12px;
     }
     .modal-card {
       background: #fff8f0;
       color: #333;
-      padding: 22px;
-      border-radius: 20px;
-      width: 94%;
-      max-width: 480px;
+      padding: 20px;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 660px;
       border: 4px solid #ff8f00;
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-    .upg-item {
+      max-height: 90vh;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #ffe0b2;
-      padding: 11px 14px;
-      border-radius: 12px;
-      margin-bottom: 9px;
-      gap: 10px;
+      flex-direction: column;
     }
-    .buy-btn {
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 10px;
+      border: 2px solid #ffb74d;
+      background: #ffe0b2;
+      color: #5d4037;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #ff6f00; color: #fff; border-color: #e65100; }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .shop-card {
+      background: #fff;
+      border: 2px solid #ffcc80;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .shop-card.locked { opacity: 0.65; background: #f5f5f5; border-color: #bdbdbd; }
+    .card-art {
+      height: 64px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff3e0;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 2.1rem;
+    }
+    .card-title { font-weight: 800; font-size: 0.95rem; color: #3e2723; margin-bottom: 4px; }
+    .card-desc { font-size: 0.78rem; color: #666; margin-bottom: 10px; min-height: 28px; }
+    .card-btn {
       background: #00c853;
-      color: white;
+      color: #fff;
       border: none;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 10px;
       font-weight: bold;
       cursor: pointer;
-      white-space: nowrap;
+      width: 100%;
+    }
+    .card-btn:disabled { background: #9e9e9e; cursor: not-allowed; }
+    .card-btn.equipped { background: #1976d2; }
+
+    .celebrate-card {
+      background: linear-gradient(180deg, #fffdf7, #ffe0b2);
+      color: #3e2723;
+      padding: 28px;
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      border: 5px solid #ffb300;
+      box-shadow: 0 15px 40px rgba(255, 179, 0, 0.45);
     }
   </style>
 </head>
@@ -145,191 +224,750 @@
 
   <div class="game-wrapper">
     <div class="hud-top">
-      <div class="money-pill">
-        <span>💵 <span id="uiCoins">40</span> €</span>
-        <span style="font-size:0.88rem; color:#ffcc80;">⭐ <span id="uiStars">1.5</span></span>
-        <span style="font-size:0.88rem; color:#a5d6a7;">🍕 <span id="uiServed">0</span></span>
+      <div class="stats-card">
+        <span>💵 <span id="uiCoins">60</span> €</span>
+        <span style="color:#ffd54f;">🏆 <span id="uiPoints">0</span> Pkt</span>
+        <span class="combo-badge" id="uiCombo">🔥 x2</span>
       </div>
 
-      <div class="quest-banner">
-        <div class="quest-title" id="questText">Warte auf den ersten Gast...</div>
-        <div class="quest-sub" id="questSub">Schritt 1/7</div>
+      <div class="stage-box">
+        <div class="stage-header">
+          <span id="stageName">Phase 1: Start</span>
+          <span id="stageGoalText">0 / 350 Pkt</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="stageProgFill"></div></div>
+        <div class="stage-next" id="stageUnlockHint">Nächstes Ziel: Raum 2 & Eismaschine</div>
       </div>
 
-      <div class="hud-actions">
-        <button class="btn btn-upg" onclick="toggleUpg(true)">⬆️ Upgrades</button>
-        <button class="btn btn-sound" id="btnSound" onclick="toggleSound()" title="Ton">🔊</button>
-        <button class="btn btn-reset" onclick="resetProgress()" title="Neu starten">🔄</button>
-        <a href="index.html" class="btn btn-forum" title="Zum Forum">🏠</a>
+      <div class="fever-box">
+        <div style="font-size:0.78rem; font-weight:bold; color:#ffd54f;" id="feverLabel">⚡ RUSH-METER</div>
+        <div class="fever-track"><div class="fever-fill" id="feverFill"></div></div>
+      </div>
+
+      <div class="hud-btns">
+        <button class="btn btn-shop" onclick="openShop('rooms')">🛒 Shop & Ausbau</button>
+        <button class="btn btn-icon" id="btnSound" onclick="toggleSound()" title="Musik & Ton">🔊</button>
+        <button class="btn btn-reset" onclick="resetGame()" title="Neu starten">🔄</button>
+        <a href="index.html" class="btn btn-icon" title="Zum Forum">🏠</a>
       </div>
     </div>
 
-    <canvas id="canteenCanvas" width="960" height="600"></canvas>
+    <canvas id="gameCanvas" width="1040" height="620"></canvas>
 
-    <div class="controls-bar">
-      Steuerung: Klicke/Ziehe auf den Boden oder nutze WASD / Pfeiltasten | 🗑️ Mülleimer entfernt falsche Items
+    <div class="bottom-bar">
+      Steuerung: Klicke/Ziehe auf den Boden oder nutze WASD / Pfeiltasten | Alle Käufe & Mitarbeiter findest du im 🛒 Shop!
     </div>
   </div>
 
-  <div id="upgModal">
+  <!-- نافذة المتجر المصور -->
+  <div class="modal-overlay" id="shopModal">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="margin:0; color:#e65100;">⬆️ Restaurant & Personal Upgrades</h3>
-        <button class="btn" style="background:#d84315; color:#fff; padding:6px 12px;" onclick="toggleUpg(false)">✖</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; color:#e65100;">🛒 Restaurant-Shop & Personal</h3>
+        <button class="btn" style="background:#d84315; color:#fff; padding:6px 12px;" onclick="closeShop()">✖</button>
       </div>
-      <div id="upgList"></div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-rooms" onclick="switchTab('rooms')">🏠 Räume & Geräte</button>
+        <button class="tab-btn" id="tab-staff" onclick="switchTab('staff')">🐾 Personal (100€)</button>
+        <button class="tab-btn" id="tab-upg" onclick="switchTab('upg')">⬆️ Upgrades</button>
+        <button class="tab-btn" id="tab-skins" onclick="switchTab('skins')">👔 Outfits</button>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
     </div>
   </div>
 
+  <!-- صندوق التهنئة والجائزة عند إتمام المرحلة -->
+  <div class="modal-overlay" id="stageModal">
+    <div class="celebrate-card">
+      <div style="font-size:3.2rem; margin-bottom:8px;">🎉🏆🎉</div>
+      <h2 style="margin:0 0 8px 0; color:#e65100;" id="celTitle">Phase 1 Abgeschlossen!</h2>
+      <p style="font-size:1rem; color:#4e342e; margin-bottom:14px;" id="celDesc">Fantastische Arbeit! Du hast dein Restaurant erfolgreich aufgebaut.</p>
+      <div style="background:#fff; border:2px dashed #00c853; padding:12px; border-radius:14px; font-weight:bold; color:#1b5e20; font-size:1.1rem; margin-bottom:16px;" id="celReward">
+        🎁 Belohnung: +150 € & Raum 2 freigeschaltet!
+      </div>
+      <button class="btn btn-shop" style="width:100%; padding:12px; font-size:1.05rem;" onclick="claimNextStage()">Weiter zur nächsten Phase 🚀</button>
+    </div>
+  </div>
   <script>
+    // =========================================================================
+    // 1. الإعدادات القابلة للتعديل بسهولة في المستقبل (CONFIG)
+    // =========================================================================
     const CONFIG = {
       playerBaseSpeed: 4.1,
-      workerBaseSpeed: 2.6,
-      pizzaCookTime: 2.6,
-      coffeeCookTime: 1.9,
-      iceCookTime: 2.3,
+      workerBaseSpeed: 2.7,
+      pizzaCookTime: 2.5,
+      coffeeCookTime: 1.8,
+      iceCookTime: 2.2,
+      juiceCookTime: 2.0,
       guestPatienceSeconds: 34,
-      pizzaPrice: 25,
-      coffeePrice: 18,
-      icePrice: 22,
+      prices: { pizza: 26, coffee: 18, ice: 22, juice: 28 },
+      points: { pizza: 30, coffee: 20, ice: 25, juice: 35 },
       playerBaseCap: 4,
-      workerBaseCap: 1
+      workerBaseCap: 1,
+      stages: [
+        { id: 1, name: 'Phase 1: Start',       goal: 350,  reward: 150, nextHint: 'Nächstes Ziel: Raum 2 & Eismaschine' },
+        { id: 2, name: 'Phase 2: Erweiterung', goal: 1200, reward: 300, nextHint: 'Nächstes Ziel: VIP-Lounge & Saftbar' },
+        { id: 3, name: 'Phase 3: 5-Sterne',    goal: 3000, reward: 600, nextHint: 'Meister-Restaurant erreicht! ⭐' }
+      ]
     };
 
-    const canvas = document.getElementById('canteenCanvas');
+    const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    let save = JSON.parse(localStorage.getItem('tutuPizzeriaV3')) || {
-      coins: 40, served: 0, reputation: 1.5,
-      speedLvl: 1, machineLvl: 1, capacityLvl: 1,
-      workerSpeedLvl: 1, workerCapLvl: 1,
-      builtCoffee: false, builtTable2: false, builtIce: false,
-      hiredCleaner: false, hiredPizzaWorker: false, hiredCoffeeWorker: false, hiredIceWorker: false
+    // حالة الحفظ الدائمة
+    let save = JSON.parse(localStorage.getItem('tutuPizzeriaMasterV4')) || {
+      coins: 60,
+      points: 0,
+      stage: 1,
+      stageClaimed: [false, false, false],
+      outfit: 'classic',
+      ownedOutfits: ['classic'],
+      // الغرف والماكينات
+      builtCoffee: false,
+      builtRoom2: false,
+      builtIce: false,
+      builtVipRoom: false,
+      builtJuice: false,
+      tablesUnlocked: [true, true, false, false, false, false], // 2 في الصالة الرئيسية، 2 في الغرفة 2، 2 في VIP
+      // العمال (كل عامل سعره 100€)
+      hiredBubu: false,      // باندا لتنظيف الصحون فقط (الوحيدة باسم)
+      hiredTutu: false,      // قط طاهي بيتزا 1
+      hiredHunter: false,    // قط طاهي بيتزا 2
+      hiredCoffee: false,    // بشري لماكينة القهوة
+      hiredIce: false,       // بشري لماكينة الآيس كريم
+      hiredJuice: false,     // بشري لعصارة العصير
+      // التطويرات
+      pSpeedLvl: 1,
+      pCapLvl: 1,
+      machineLvl: 1,
+      wSpeedLvl: 1,
+      wCapLvl: 1
     };
 
-    let soundOn = true;
+    function persist() { localStorage.setItem('tutuPizzeriaMasterV4', JSON.stringify(save)); }
+    function resetGame() {
+      if (confirm('Möchtest du wirklich komplett neu starten?')) {
+        localStorage.removeItem('tutuPizzeriaMasterV4');
+        location.reload();
+      }
+    }
+
+    // =========================================================================
+    // 2. نظام الصوت والموسيقى الهادئة (Web Audio API)
+    // =========================================================================
+    let soundEnabled = true, bgmInterval = null, bgmStep = 0;
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playBeep(freq, type = 'sine', dur = 0.12) {
-      if (!soundOn) return;
+
+    function playSound(freq, type = 'sine', dur = 0.12, vol = 0.06) {
+      if (!soundEnabled) return;
       try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(); osc.stop(audioCtx.currentTime + dur);
       } catch (e) {}
     }
-    function toggleSound() {
-      soundOn = !soundOn;
-      document.getElementById('btnSound').innerText = soundOn ? '🔊' : '🔇';
+
+    function startBgm() {
+      if (bgmInterval) clearInterval(bgmInterval);
+      const melody = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 392.0];
+      bgmInterval = setInterval(() => {
+        if (!soundEnabled || document.hidden) return;
+        const speedMult = feverTimer > 0 ? 1.25 : 1.0;
+        playSound(melody[bgmStep % melody.length] * speedMult, 'triangle', 0.28, 0.018);
+        bgmStep++;
+      }, 520);
     }
 
-    let player = { x: 270, y: 320, tx: 270, ty: 320, stack: [], walk: 0 };
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').innerText = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled && !bgmInterval) startBgm();
+    }
+    window.addEventListener('pointerdown', () => { if (soundEnabled && !bgmInterval) startBgm(); }, { once: true });
 
-    let cleanerAI = { x: 480, y: 510, stack: [], walk: 0 };
-    let pizzaAI   = { x: 175, y: 175, stack: [], walk: 0 };
-    let coffeeAI  = { x: 175, y: 310, stack: [], walk: 0 };
-    let iceAI     = { x: 175, y: 445, stack: [], walk: 0 };
+    // =========================================================================
+    // 3. مواقع المحطات، الطاولات، العمال، والمحفزات
+    // =========================================================================
+    let player = { x: 265, y: 310, tx: 265, ty: 310, stack: [], walk: 0, turboTimer: 0 };
 
-    let stations = {
-      pizza:  { x: 95,  y: 175, stock: 0, timer: 0, max: 3 },
-      coffee: { x: 95,  y: 310, stock: 0, timer: 0, max: 3 },
-      ice:    { x: 95,  y: 445, stock: 0, timer: 0, max: 3 },
-      trash:  { x: 255, y: 145 },
-      sink:   { x: 255, y: 510 }
+    let workers = {
+      bubu:   { x: 485, y: 530, stack: [], walk: 0, idleX: 485, idleY: 530 },
+      tutu:   { x: 185, y: 150, stack: [], walk: 0, idleX: 185, idleY: 150 },
+      hunter: { x: 185, y: 205, stack: [], walk: 0, idleX: 185, idleY: 205 },
+      coffee: { x: 185, y: 290, stack: [], walk: 0, idleX: 185, idleY: 290 },
+      ice:    { x: 185, y: 405, stack: [], walk: 0, idleX: 185, idleY: 405 },
+      juice:  { x: 185, y: 515, stack: [], walk: 0, idleX: 185, idleY: 515 }
     };
 
+    let stations = {
+      pizza:  { x: 92,  y: 170, stock: 0, timer: 0, max: 4 },
+      coffee: { x: 92,  y: 290, stock: 0, timer: 0, max: 3 },
+      ice:    { x: 92,  y: 405, stock: 0, timer: 0, max: 3 },
+      juice:  { x: 92,  y: 515, stock: 0, timer: 0, max: 3 },
+      trash:  { x: 260, y: 135 },
+      sink:   { x: 260, y: 535 }
+    };
+
+    // الطاولات: 0,1 الصالة الرئيسية | 2,3 الغرفة الثانية | 4,5 قسم VIP
     let tables = [
-      { id: 1, x: 600, y: 210, unlocked: true, guest: null, dirty: false },
-      { id: 2, x: 815, y: 210, unlocked: save.builtTable2, guest: null, dirty: false },
-      { id: 3, x: 600, y: 425, unlocked: true, guest: null, dirty: false }
+      { id: 0, room: 1, x: 560, y: 205, guest: null, dirty: false },
+      { id: 1, room: 1, x: 560, y: 410, guest: null, dirty: false },
+      { id: 2, room: 2, x: 755, y: 205, guest: null, dirty: false },
+      { id: 3, room: 2, x: 755, y: 410, guest: null, dirty: false },
+      { id: 4, room: 3, x: 935, y: 205, guest: null, dirty: false },
+      { id: 5, room: 3, x: 935, y: 410, guest: null, dirty: false }
     ];
 
-    let buildPads = [
-      { id: 'cleaner',      x: 480, y: 510, cost: 100, progress: 0, label: '🧹 Kellner Bubu (100€)',   req: () => true,             done: () => save.hiredCleaner },
-      { id: 'pizzaWorker',  x: 185, y: 175, cost: 100, progress: 0, label: '🍕 Koch Hunter (100€)',    req: () => true,             done: () => save.hiredPizzaWorker },
-      { id: 'coffee',       x: 95,  y: 310, cost: 70,  progress: 0, label: '☕ Kaffeemaschine (70€)',  req: () => true,             done: () => save.builtCoffee },
-      { id: 'coffeeWorker', x: 185, y: 310, cost: 100, progress: 0, label: '☕ Barista Max (100€)',    req: () => save.builtCoffee, done: () => save.hiredCoffeeWorker },
-      { id: 'table2',       x: 815, y: 210, cost: 90,  progress: 0, label: '🪑 Tisch 2 (90€)',         req: () => true,             done: () => save.builtTable2 },
-      { id: 'ice',          x: 95,  y: 445, cost: 120, progress: 0, label: '🍦 Eismaschine (120€)',    req: () => true,             done: () => save.builtIce },
-      { id: 'iceWorker',    x: 185, y: 445, cost: 100, progress: 0, label: '🍦 Eis-Profi Luna (100€)', req: () => save.builtIce,    done: () => save.hiredIceWorker }
+    let cashRegister = { x: 355, y: 195, money: 0 };
+    let queue = [], floats = [], confetti = [], spawnTick = 90, animTick = 0;
+
+    // محفزات الدوبامين: Combo + Fever Mode + صندوق الهدايا المفاجئ
+    let comboCount = 0, feverEnergy = 0, feverTimer = 0;
+    let mysteryBox = { active: false, x: 435, y: 310, timer: 0, servedCounter: 0 };
+
+    // أزياء اللاعب القابلة للشراء
+    const OUTFITS = [
+      { id: 'classic', name: 'Chef Klassik',   icon: '👨‍🍳', desc: 'Weißes Koch-Outfit',       cost: 0,   shirt: '#ffffff', hat: '#ffffff', trim: '#ff5722' },
+      { id: 'golden',  name: 'Meister-Gold',   icon: '🌟', desc: 'Goldene Chef-Uniform',     cost: 180, shirt: '#ffd54f', hat: '#ffb300', trim: '#bf360c' },
+      { id: 'royal',   name: 'VIP-Direktor',   icon: '👑', desc: 'Edler Samt-Anzug',         cost: 350, shirt: '#5e35b1', hat: '#ffd54f', trim: '#ffd54f' },
+      { id: 'nature',  name: 'Bio-Gourmet',    icon: '🌿', desc: 'Grüne Saftbar-Schürze',    cost: 240, shirt: '#43a047', hat: '#ffffff', trim: '#1b5e20' }
     ];
 
-    let cashMat = { x: 400, y: 185, money: 0 };
-    let queue = [], floats = [], spawnTick = 100, animTick = 0;
+    // =========================================================================
+    // 4. منطق المتجر المصور (4 تبويبات) وصندوق التهنئة بالمراحل
+    // =========================================================================
+    let currentTab = 'rooms';
+    function openShop(tab = 'rooms') {
+      currentTab = tab;
+      document.getElementById('shopModal').style.display = 'flex';
+      switchTab(tab);
+    }
+    function closeShop() { document.getElementById('shopModal').style.display = 'none'; }
 
-    const profiles = [
-      { name: 'Mara', shirt: '#ec407a', skin: '#ffccbc', hair: '#ffd54f', panda: false },
-      { name: 'Leon', shirt: '#42a5f5', skin: '#ffe0b2', hair: '#4e342e', panda: false },
-      { name: 'Sofia', shirt: '#ab47bc', skin: '#ffccbc', hair: '#6d4c41', panda: false },
-      { name: 'Jonas', shirt: '#26a69a', skin: '#ffe0b2', hair: '#3e2723', panda: false }
-    ];
+    function switchTab(tab) {
+      currentTab = tab;
+      ['rooms', 'staff', 'upg', 'skins'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      renderShop();
+    }
 
-    function persist() { localStorage.setItem('tutuPizzeriaV3', JSON.stringify(save)); }
-    function resetProgress() {
-      if (confirm('Möchtest du das Restaurant wirklich neu starten?')) {
-        localStorage.removeItem('tutuPizzeriaV3');
-        location.reload();
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+
+      if (currentTab === 'rooms') {
+        const items = [
+          { key: 'coffee',   icon: '☕', title: 'Kaffeemaschine',  desc: 'Espresso & Kaffee (+18€)',      cost: 70,  owned: save.builtCoffee,  minStage: 1 },
+          { key: 'room2',    icon: '🚪', title: 'Raum 2 Ausbau',   desc: 'Neuer Speiseraum + Tisch 3',    cost: 160, owned: save.builtRoom2,   minStage: 2 },
+          { key: 'table3',   icon: '🪑', title: 'Tisch 4 (Raum 2)',desc: 'Zweiter Tisch in Raum 2',       cost: 120, owned: save.tablesUnlocked[3], minStage: 2, reqRoom2: true },
+          { key: 'ice',      icon: '🍦', title: 'Eismaschine',     desc: 'Soft-Eis Spezialität (+22€)',   cost: 150, owned: save.builtIce,     minStage: 2 },
+          { key: 'vip',      icon: '👑', title: 'VIP-Lounge',      desc: 'Exklusiver Bereich + VIP-Tisch',cost: 320, owned: save.builtVipRoom, minStage: 3 },
+          { key: 'table5',   icon: '🛋️', title: 'VIP-Tisch 2',     desc: 'Zweiter Tisch im VIP-Bereich',  cost: 220, owned: save.tablesUnlocked[5], minStage: 3, reqVip: true },
+          { key: 'juice',    icon: '🍹', title: 'Frische Saftbar', desc: 'Frischer Obstsaft (+28€)',      cost: 260, owned: save.builtJuice,   minStage: 3 }
+        ];
+        items.forEach(it => {
+          const lockedStage = save.stage < it.minStage;
+          const lockedReq = (it.reqRoom2 && !save.builtRoom2) || (it.reqVip && !save.builtVipRoom);
+          const locked = lockedStage || lockedReq;
+          let btnLabel = it.owned ? '✅ Gekauft' : (lockedStage ? `🔒 Ab Phase ${it.minStage}` : (lockedReq ? '🔒 Raum fehlt' : `${it.cost} €`));
+          grid.innerHTML += `
+            <div class="shop-card ${locked ? 'locked' : ''}">
+              <div class="card-art">${it.icon}</div>
+              <div class="card-title">${it.title}</div>
+              <div class="card-desc">${it.desc}</div>
+              <button class="card-btn" ${(it.owned || locked || save.coins < it.cost) ? 'disabled' : ''} onclick="buyRoomItem('${it.key}', ${it.cost})">${btnLabel}</button>
+            </div>`;
+        });
+      }
+
+      if (currentTab === 'staff') {
+        const staffList = [
+          { key: 'bubu',   icon: '🐼', title: 'Bubu (Reinigung)', desc: 'Sammelt & spült nur schmutzige Teller', cost: 100, owned: save.hiredBubu,   req: true },
+          { key: 'tutu',   icon: '🐈', title: 'Pizza-Katze 1',    desc: 'Bedient den Pizzaofen (1/2)',          cost: 100, owned: save.hiredTutu,   req: true },
+          { key: 'hunter', icon: '🐱', title: 'Pizza-Katze 2',    desc: 'Zweiter Pizza-Helfer (2/2)',           cost: 100, owned: save.hiredHunter, req: true },
+          { key: 'coffee', icon: '🧑‍🍳', title: 'Kaffee-Barista',  desc: 'Bedient nur die Kaffeemaschine',       cost: 100, owned: save.hiredCoffee, req: save.builtCoffee, reqTxt: '🔒 Kaffeemaschine' },
+          { key: 'ice',    icon: '👩‍🍳', title: 'Eis-Spezialist',  desc: 'Bedient nur die Eismaschine',          cost: 100, owned: save.hiredIce,    req: save.builtIce,    reqTxt: '🔒 Eismaschine' },
+          { key: 'juice',  icon: '🧑', title: 'Saftbar-Profi',    desc: 'Bedient nur die frische Saftbar',      cost: 100, owned: save.hiredJuice,  req: save.builtJuice,  reqTxt: '🔒 Saftbar' }
+        ];
+        staffList.forEach(st => {
+          const btnLabel = st.owned ? '✅ Eingestellt' : (!st.req ? st.reqTxt : `${st.cost} €`);
+          grid.innerHTML += `
+            <div class="shop-card ${!st.req ? 'locked' : ''}">
+              <div class="card-art">${st.icon}</div>
+              <div class="card-title">${st.title}</div>
+              <div class="card-desc">${st.desc}</div>
+              <button class="card-btn" ${(st.owned || !st.req || save.coins < st.cost) ? 'disabled' : ''} onclick="hireStaff('${st.key}', ${st.cost})">${btnLabel}</button>
+            </div>`;
+        });
+      }
+
+      if (currentTab === 'upg') {
+        const upgs = [
+          { key: 'pSpeed',  icon: '👟', title: 'Chef-Tempo',       desc: `Stufe ${save.pSpeedLvl} (Schneller laufen)`,              cost: save.pSpeedLvl * 55 },
+          { key: 'pCap',    icon: '🥞', title: 'Chef-Kapazität',   desc: `Max. ${CONFIG.playerBaseCap + save.pCapLvl - 1} Items tragen`, cost: save.pCapLvl * 65 },
+          { key: 'machine', icon: '🔥', title: 'Maschinen-Power',  desc: `Stufe ${save.machineLvl} (Schnellere Zubereitung)`,       cost: save.machineLvl * 75 },
+          { key: 'wSpeed',  icon: '⚡', title: 'Personal-Tempo',   desc: `Stufe ${save.wSpeedLvl} (Alle Mitarbeiter schneller)`,    cost: save.wSpeedLvl * 70 },
+          { key: 'wCap',    icon: '🍽️', title: 'Personal-Menge',   desc: `${CONFIG.workerBaseCap + save.wCapLvl - 1} Teller/Items pro Lauf`, cost: save.wCapLvl * 85 }
+        ];
+        upgs.forEach(u => {
+          grid.innerHTML += `
+            <div class="shop-card">
+              <div class="card-art">${u.icon}</div>
+              <div class="card-title">${u.title}</div>
+              <div class="card-desc">${u.desc}</div>
+              <button class="card-btn" ${save.coins < u.cost ? 'disabled' : ''} onclick="buyUpgrade('${u.key}', ${u.cost})">${u.cost} €</button>
+            </div>`;
+        });
+      }
+
+      if (currentTab === 'skins') {
+        OUTFITS.forEach(o => {
+          const isOwned = save.ownedOutfits.includes(o.id);
+          const isEq = save.outfit === o.id;
+          const btnTxt = isEq ? '⭐ Aktiv' : (isOwned ? 'Anziehen' : `${o.cost} €`);
+          grid.innerHTML += `
+            <div class="shop-card">
+              <div class="card-art">${o.icon}</div>
+              <div class="card-title">${o.name}</div>
+              <div class="card-desc">${o.desc}</div>
+              <button class="card-btn ${isEq ? 'equipped' : ''}" ${(!isOwned && save.coins < o.cost) ? 'disabled' : ''} onclick="selectOutfit('${o.id}', ${o.cost})">${btnTxt}</button>
+            </div>`;
+        });
       }
     }
-    function addFloat(x, y, txt, col) { floats.push({ x, y, txt, col, life: 55 }); }
-
-    function getWorkerHeldCount(type) {
-      return player.stack.filter(i => i === type).length +
-             pizzaAI.stack.filter(i => i === type).length +
-             coffeeAI.stack.filter(i => i === type).length +
-             iceAI.stack.filter(i => i === type).length;
+    function buyRoomItem(key, cost) {
+      if (save.coins < cost) return;
+      save.coins -= cost;
+      if (key === 'coffee') save.builtCoffee = true;
+      if (key === 'room2')  { save.builtRoom2 = true; save.tablesUnlocked[2] = true; }
+      if (key === 'table3') { save.tablesUnlocked[3] = true; }
+      if (key === 'ice')    save.builtIce = true;
+      if (key === 'vip')    { save.builtVipRoom = true; save.tablesUnlocked[4] = true; }
+      if (key === 'table5') { save.tablesUnlocked[5] = true; }
+      if (key === 'juice')  save.builtJuice = true;
+      playSound(720, 'triangle', 0.2);
+      persist(); renderShop(); updateHud();
     }
 
-    function getNeededCount(type) {
-      let waiting = tables.filter(t => t.unlocked && t.guest && t.guest.state === 'waiting' && t.guest.order === type).length;
-      let held = getWorkerHeldCount(type);
-      let ready = stations[type].stock;
-      return Math.max(0, waiting - (held + ready));
+    function hireStaff(key, cost) {
+      if (save.coins < cost) return;
+      save.coins -= cost;
+      if (key === 'bubu')   save.hiredBubu = true;
+      if (key === 'tutu')   save.hiredTutu = true;
+      if (key === 'hunter') save.hiredHunter = true;
+      if (key === 'coffee') save.hiredCoffee = true;
+      if (key === 'ice')    save.hiredIce = true;
+      if (key === 'juice')  save.hiredJuice = true;
+      playSound(680, 'triangle', 0.2);
+      persist(); renderShop(); updateHud();
     }
 
-    function canTakeItem(type) {
-      let waiting = tables.filter(t => t.unlocked && t.guest && t.guest.state === 'waiting' && t.guest.order === type).length;
-      return waiting > getWorkerHeldCount(type);
+    function buyUpgrade(key, cost) {
+      if (save.coins < cost) return;
+      save.coins -= cost;
+      if (key === 'pSpeed')  save.pSpeedLvl++;
+      if (key === 'pCap')    save.pCapLvl++;
+      if (key === 'machine') save.machineLvl++;
+      if (key === 'wSpeed')  save.wSpeedLvl++;
+      if (key === 'wCap')    save.wCapLvl++;
+      playSound(620, 'sine', 0.15);
+      persist(); renderShop(); updateHud();
     }
 
-    function updateTop() {
+    function selectOutfit(id, cost) {
+      if (!save.ownedOutfits.includes(id)) {
+        if (save.coins < cost) return;
+        save.coins -= cost;
+        save.ownedOutfits.push(id);
+      }
+      save.outfit = id;
+      playSound(750, 'triangle', 0.16);
+      persist(); renderShop(); updateHud();
+    }
+
+    function checkStageProgress() {
+      const idx = save.stage - 1;
+      const stObj = CONFIG.stages[idx];
+      if (!stObj) return;
+      if (save.points >= stObj.goal && !save.stageClaimed[idx] && save.stage < 3) {
+        save.stageClaimed[idx] = true;
+        document.getElementById('celTitle').innerText = `${stObj.name} Abgeschlossen!`;
+        document.getElementById('celDesc').innerText = save.stage === 1
+          ? 'Hervorragend! Du kannst jetzt Raum 2 und die Eismaschine im Shop freischalten.'
+          : 'Unglaublich! Die VIP-Lounge und die frische Saftbar warten im Shop auf dich.';
+        document.getElementById('celReward').innerText = `🎁 Belohnung: +${stObj.reward} € Bonus!`;
+        document.getElementById('stageModal').style.display = 'flex';
+        spawnConfetti();
+        playSound(880, 'triangle', 0.35);
+      }
+    }
+
+    function claimNextStage() {
+      const stObj = CONFIG.stages[save.stage - 1];
+      save.coins += stObj.reward;
+      save.stage++;
+      document.getElementById('stageModal').style.display = 'none';
+      confetti = [];
+      persist(); updateHud();
+    }
+
+    function spawnConfetti() {
+      const cols = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb'];
+      for (let i = 0; i < 70; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 200,
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 3,
+          col: cols[i % cols.length],
+          size: 6 + Math.random() * 6
+        });
+      }
+    }
+
+    function updateHud() {
       document.getElementById('uiCoins').innerText = save.coins;
-      document.getElementById('uiStars').innerText = save.reputation.toFixed(1);
-      document.getElementById('uiServed').innerText = save.served;
+      document.getElementById('uiPoints').innerText = save.points;
+
+      const comboEl = document.getElementById('uiCombo');
+      if (comboCount >= 2) {
+        comboEl.style.display = 'inline-block';
+        comboEl.innerText = `🔥 x${Math.min(5, comboCount)}`;
+      } else {
+        comboEl.style.display = 'none';
+      }
+
+      const stObj = CONFIG.stages[save.stage - 1] || CONFIG.stages[2];
+      const prevGoal = save.stage > 1 ? CONFIG.stages[save.stage - 2].goal : 0;
+      const pct = Math.min(100, Math.max(0, ((save.points - prevGoal) / (stObj.goal - prevGoal)) * 100));
+      document.getElementById('stageName').innerText = stObj.name;
+      document.getElementById('stageGoalText').innerText = `${save.points} / ${stObj.goal} Pkt`;
+      document.getElementById('stageProgFill').style.width = pct + '%';
+      document.getElementById('stageUnlockHint').innerText = stObj.nextHint;
+
+      const fPct = feverTimer > 0 ? (feverTimer / 1200) * 100 : feverEnergy;
+      document.getElementById('feverFill').style.width = Math.min(100, fPct) + '%';
+      document.getElementById('feverLabel').innerText = feverTimer > 0 ? '🔥 RUSH AKTIV!' : '⚡ RUSH-METER';
     }
 
-    function getCurrentGuide() {
-      if (player.stack.includes('dirty')) return { text: 'Bringe schmutzige Teller zur Spüle', sub: 'Küche unten', target: stations.sink };
-      const dirtyTable = tables.find(t => t.unlocked && t.dirty);
-      if (dirtyTable && player.stack.length === 0 && !save.hiredCleaner) return { text: 'Räume den schmutzigen Tisch ab', sub: 'Tisch reinigen', target: dirtyTable };
+    // =========================================================================
+    // 5. التحكم، التحضير الذكي حسب الطلب، ومنطق العمال والزبائن
+    // =========================================================================
+    const keys = {}; let dragging = false;
+    window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+    function setTargetFromEvent(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
+      player.tx = (cx - r.left) * (canvas.width / r.width);
+      player.ty = (cy - r.top) * (canvas.height / r.height);
+    }
+    canvas.addEventListener('mousedown', e => { dragging = true; setTargetFromEvent(e); });
+    canvas.addEventListener('mousemove', e => { if (dragging) setTargetFromEvent(e); });
+    window.addEventListener('mouseup', () => dragging = false);
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); dragging = true; setTargetFromEvent(e); });
+    canvas.addEventListener('touchmove', e => { e.preventDefault(); if (dragging) setTargetFromEvent(e); });
+    window.addEventListener('touchend', () => dragging = false);
 
-      const waitingTable = tables.find(t => t.unlocked && t.guest && t.guest.state === 'waiting');
-      if (waitingTable) {
-        const ord = waitingTable.guest.order;
-        const label = ord === 'pizza' ? 'Pizza 🍕' : (ord === 'coffee' ? 'Kaffee ☕' : 'Eis 🍦');
-        if (player.stack.includes(ord)) return { text: `Serviere ${label} an den Gast`, sub: 'Speisesaal', target: waitingTable };
-        if ((ord === 'pizza' && !save.hiredPizzaWorker) || (ord === 'coffee' && !save.hiredCoffeeWorker) || (ord === 'ice' && !save.hiredIceWorker)) {
-          return { text: `Hole ${label} (wird auf Bestellung zubereitet)`, sub: 'Küche', target: stations[ord] };
+    function addFloat(x, y, txt, col) { floats.push({ x, y, txt, col, life: 55 }); }
+    function stepTo(obj, tx, ty, spd) {
+      const dx = tx - obj.x, dy = ty - obj.y, d = Math.hypot(dx, dy);
+      if (d > spd) { obj.x += (dx / d) * spd; obj.y += (dy / d) * spd; obj.walk += 0.24; return false; }
+      return true;
+    }
+
+    function getHeldCount(type) {
+      return player.stack.filter(i => i === type).length +
+             workers.tutu.stack.filter(i => i === type).length +
+             workers.hunter.stack.filter(i => i === type).length +
+             workers.coffee.stack.filter(i => i === type).length +
+             workers.ice.stack.filter(i => i === type).length +
+             workers.juice.stack.filter(i => i === type).length;
+    }
+
+    function getNeededToCook(type) {
+      const waiting = tables.filter((t, i) => save.tablesUnlocked[i] && t.guest && t.guest.state === 'waiting' && t.guest.order === type).length;
+      return Math.max(0, waiting - (getHeldCount(type) + stations[type].stock));
+    }
+
+    function canTakeOrder(type) {
+      const waiting = tables.filter((t, i) => save.tablesUnlocked[i] && t.guest && t.guest.state === 'waiting' && t.guest.order === type).length;
+      return waiting > getHeldCount(type);
+    }
+
+    function runMachineWorker(wObj, type, wSpd, wCap) {
+      const st = stations[type];
+      if (wObj.stack.length > 0) {
+        const targetT = tables.find((t, i) => save.tablesUnlocked[i] && t.guest && t.guest.state === 'waiting' && t.guest.order === type);
+        if (targetT) {
+          if (stepTo(wObj, targetT.x - 42, targetT.y, wSpd)) {
+            wObj.stack.pop();
+            targetT.guest.state = 'eating';
+            targetT.guest.eatTime = 150;
+            playSound(520, 'sine', 0.08);
+          }
+        } else {
+          if (stepTo(wObj, stations.trash.x, stations.trash.y + 32, wSpd)) wObj.stack = [];
+        }
+        return;
+      }
+      const waitingCount = tables.filter((t, i) => save.tablesUnlocked[i] && t.guest && t.guest.state === 'waiting' && t.guest.order === type).length;
+      if (waitingCount > 0 && st.stock > 0 && wObj.stack.length < Math.min(wCap, waitingCount)) {
+        if (stepTo(wObj, st.x + 52, st.y, wSpd) && st.stock > 0) {
+          st.stock--;
+          wObj.stack.push(type);
+        }
+      } else {
+        stepTo(wObj, wObj.idleX, wObj.idleY, wSpd);
+      }
+    }
+
+    function updateAll() {
+      if (document.getElementById('stageModal').style.display === 'flex' || document.getElementById('shopModal').style.display === 'flex') return;
+      animTick++;
+
+      if (player.turboTimer > 0) player.turboTimer--;
+      if (feverTimer > 0) {
+        feverTimer--;
+        if (feverTimer === 0) feverEnergy = 0;
+      }
+
+      const turboMult = player.turboTimer > 0 ? 1.45 : 1.0;
+      const pSpd = (CONFIG.playerBaseSpeed + (save.pSpeedLvl - 1) * 0.45) * turboMult;
+      const pCap = CONFIG.playerBaseCap + (save.pCapLvl - 1);
+      const wSpd = CONFIG.workerBaseSpeed + (save.wSpeedLvl - 1) * 0.4;
+      const wCap = CONFIG.workerBaseCap + (save.wCapLvl - 1);
+      const mMult = (1 + (save.machineLvl - 1) * 0.35) * (feverTimer > 0 ? 1.3 : 1.0);
+
+      let moved = false;
+      if (keys['arrowup'] || keys['w'])    { player.y -= pSpd; player.ty = player.y; moved = true; }
+      if (keys['arrowdown'] || keys['s'])  { player.y += pSpd; player.ty = player.y; moved = true; }
+      if (keys['arrowleft'] || keys['a'])  { player.x -= pSpd; player.tx = player.x; moved = true; }
+      if (keys['arrowright'] || keys['d']) { player.x += pSpd; player.tx = player.x; moved = true; }
+      if (!moved && !stepTo(player, player.tx, player.ty, pSpd)) moved = true;
+      if (moved) player.walk += 0.25;
+
+      // حدود الحركة المنطقية حسب الغرف المفتوحة
+      const maxX = save.builtVipRoom ? 1000 : (save.builtRoom2 ? 830 : 645);
+      player.x = Math.max(45, Math.min(maxX, player.x));
+      player.y = Math.max(115, Math.min(575, player.y));
+
+      // التحضير الذكي حسب الطلب الفعلي فقط
+      [['pizza', CONFIG.pizzaCookTime, true],
+       ['coffee', CONFIG.coffeeCookTime, save.builtCoffee],
+       ['ice', CONFIG.iceCookTime, save.builtIce],
+       ['juice', CONFIG.juiceCookTime, save.builtJuice]].forEach(([type, cookTime, built]) => {
+        if (!built) return;
+        const st = stations[type];
+        if (getNeededToCook(type) > 0 && st.stock < st.max) {
+          st.timer += (1 / (cookTime * 60)) * mMult;
+          if (st.timer >= 1) { st.timer = 0; st.stock++; }
+        } else {
+          st.timer = 0;
+        }
+        if (Math.hypot(player.x - st.x, player.y - st.y) < 62 && st.stock > 0 && canTakeOrder(type) && player.stack.length < pCap && !player.stack.includes('dirty')) {
+          st.stock--;
+          player.stack.push(type);
+          playSound(450, 'sine', 0.1);
+        }
+      });
+
+      // سلة المهملات وحوض الغسيل والكاشير
+      if (Math.hypot(player.x - stations.trash.x, player.y - stations.trash.y) < 52 && player.stack.some(i => i !== 'dirty')) {
+        player.stack = player.stack.filter(i => i === 'dirty');
+        addFloat(stations.trash.x, stations.trash.y - 30, 'Gelöscht! 🗑️', '#d84315');
+        playSound(220, 'sawtooth', 0.14);
+      }
+      if (Math.hypot(player.x - stations.sink.x, player.y - stations.sink.y) < 55 && player.stack.includes('dirty')) {
+        player.stack = player.stack.filter(i => i !== 'dirty');
+        addFloat(stations.sink.x, stations.sink.y - 30, 'Sauber! ✨', '#0288d1');
+        playSound(680, 'sine', 0.12);
+      }
+      if (cashRegister.money > 0 && Math.hypot(player.x - cashRegister.x, player.y - cashRegister.y) < 58) {
+        save.coins += cashRegister.money;
+        addFloat(cashRegister.x, cashRegister.y - 28, `+${cashRegister.money} €`, '#00c853');
+        cashRegister.money = 0;
+        playSound(840, 'triangle', 0.18);
+        persist(); updateHud();
+      }
+
+      // صندوق الهدايا المفاجئ (Mystery Box)
+      if (mysteryBox.active) {
+        mysteryBox.timer--;
+        if (mysteryBox.timer <= 0) mysteryBox.active = false;
+        else if (Math.hypot(player.x - mysteryBox.x, player.y - mysteryBox.y) < 50) {
+          mysteryBox.active = false;
+          if (Math.random() < 0.5) {
+            const bonus = 35 * save.stage;
+            save.coins += bonus;
+            addFloat(mysteryBox.x, mysteryBox.y - 25, `🎁 +${bonus} € Bonus!`, '#ff6f00');
+          } else {
+            player.turboTimer = 900; // 15 ثانية سرعة خارقة
+            addFloat(mysteryBox.x, mysteryBox.y - 25, '⚡ TURBO-TEMPO (15s)!', '#ffd600');
+          }
+          playSound(920, 'triangle', 0.25);
+          persist(); updateHud();
         }
       }
 
-      if (cashMat.money > 0) return { text: 'Sammle das Geld an der Kasse ein', sub: `+${cashMat.money} € bereit`, target: cashMat };
+      // عاملة التنظيف الباندا Bubu (تجمع الصحون المتسخة فقط)
+      if (save.hiredBubu) {
+        const dirtyT = tables.find((t, i) => save.tablesUnlocked[i] && t.dirty);
+        if (dirtyT && workers.bubu.stack.length < wCap) {
+          if (stepTo(workers.bubu, dirtyT.x - 40, dirtyT.y, wSpd)) {
+            dirtyT.dirty = false;
+            workers.bubu.stack.push('dirty');
+            playSound(480, 'sine', 0.08);
+          }
+        } else if (workers.bubu.stack.length > 0) {
+          if (stepTo(workers.bubu, stations.sink.x + 48, stations.sink.y, wSpd)) {
+            workers.bubu.stack = [];
+            playSound(660, 'sine', 0.1);
+          }
+        } else {
+          stepTo(workers.bubu, workers.bubu.idleX, workers.bubu.idleY, wSpd);
+        }
+      }
 
-      const nextPad = buildPads.find(bp => bp.req() && !bp.done());
-      if (nextPad) return { text: `Kaufe: ${nextPad.label}`, sub: 'Ausbau & Personal', target: nextPad };
+      // عمال الماكينات (قطط البيتزا 2 + عمال القهوة والآيس كريم والعصير)
+      if (save.hiredTutu)   runMachineWorker(workers.tutu, 'pizza', wSpd, wCap);
+      if (save.hiredHunter) runMachineWorker(workers.hunter, 'pizza', wSpd, wCap);
+      if (save.hiredCoffee && save.builtCoffee) runMachineWorker(workers.coffee, 'coffee', wSpd, wCap);
+      if (save.hiredIce && save.builtIce)       runMachineWorker(workers.ice, 'ice', wSpd, wCap);
+      if (save.hiredJuice && save.builtJuice)   runMachineWorker(workers.juice, 'juice', wSpd, wCap);
 
-      return { text: 'Alle Maschinen & Mitarbeiter aktiv!', sub: '5-Sterne Restaurant ⭐', target: null };
+      // تدفق الزبائن المتنوعين
+      spawnTick++;
+      const spawnRate = feverTimer > 0 ? 110 : (save.stage === 1 ? 165 : (save.stage === 2 ? 140 : 125));
+      if (spawnTick > spawnRate && queue.length < 5) {
+        spawnTick = 0;
+        let menu = ['pizza', 'pizza']; // البيتزا الأكثر طلباً
+        if (save.builtCoffee) menu.push('coffee');
+        if (save.builtIce)    menu.push('ice');
+        if (save.builtJuice)  menu.push('juice');
+        const ord = menu[Math.floor(Math.random() * menu.length)];
+        const isVip = save.builtVipRoom && Math.random() < 0.28;
+        const shirts = ['#ec407a', '#42a5f5', '#ab47bc', '#26a69a', '#ffa726', '#7e57c2', '#ef5350'];
+        const hairs  = ['#ffd54f', '#4e342e', '#212121', '#d84315', '#8d6e63', '#546e7a'];
+        const skins  = ['#ffccbc', '#ffe0b2', '#d7ccc8', '#f5cba7'];
+        queue.push({
+          x: 425, y: 620,
+          order: ord,
+          isVip: isVip,
+          shirt: isVip ? '#311b92' : shirts[Math.floor(Math.random() * shirts.length)],
+          hair: hairs[Math.floor(Math.random() * hairs.length)],
+          skin: skins[Math.floor(Math.random() * skins.length)],
+          hasGlasses: Math.random() < 0.3,
+          hasHat: !isVip && Math.random() < 0.25,
+          patience: 100,
+          state: 'queue',
+          eatTime: 0,
+          walk: 0
+        });
+      }
+
+      for (let i = queue.length - 1; i >= 0; i--) {
+        const g = queue[i];
+        stepTo(g, 425, 290 + i * 62, 2.2);
+        g.patience -= (100 / (CONFIG.guestPatienceSeconds * 60));
+        if (g.patience <= 0) {
+          queue.splice(i, 1);
+          comboCount = 0;
+          addFloat(g.x, g.y - 30, 'Zu langsam! 😡', '#d50000');
+          updateHud();
+        }
+      }
+
+      if (queue.length > 0) {
+        const nextG = queue[0];
+        let freeT = nextG.isVip
+          ? tables.find((t, i) => save.tablesUnlocked[i] && t.room === 3 && !t.guest && !t.dirty)
+          : null;
+        if (!freeT) freeT = tables.find((t, i) => save.tablesUnlocked[i] && !t.guest && !t.dirty);
+        if (freeT && Math.hypot(nextG.x - 425, nextG.y - 290) < 16) {
+          const g = queue.shift();
+          g.state = 'walking';
+          freeT.guest = g;
+        }
+      }
+
+      tables.forEach((t, idx) => {
+        if (!save.tablesUnlocked[idx]) return;
+        if (t.dirty && Math.hypot(player.x - t.x, player.y - t.y) < 62 && player.stack.length < pCap && (player.stack.length === 0 || player.stack.includes('dirty'))) {
+          t.dirty = false;
+          player.stack.push('dirty');
+          playSound(480, 'sine', 0.08);
+        }
+        if (t.guest) {
+          const g = t.guest;
+          if (g.state === 'walking') {
+            if (stepTo(g, t.x + 38, t.y, 2.5)) g.state = 'waiting';
+          } else if (g.state === 'waiting') {
+            g.patience -= (100 / (CONFIG.guestPatienceSeconds * 60));
+            const sIdx = player.stack.indexOf(g.order);
+            if (sIdx > -1 && Math.hypot(player.x - t.x, player.y - t.y) < 68) {
+              player.stack.splice(sIdx, 1);
+              g.state = 'eating';
+              g.eatTime = 150;
+              playSound(560, 'sine', 0.1);
+            } else if (g.patience <= 0) {
+              t.guest = null;
+              comboCount = 0;
+              addFloat(t.x, t.y - 35, 'Wütend! 😡', '#d50000');
+              updateHud();
+            }
+          } else if (g.state === 'eating') {
+            g.eatTime--;
+            if (g.eatTime <= 0) {
+              comboCount++;
+              const mult = (g.isVip ? 2 : 1) * (feverTimer > 0 ? 2 : 1);
+              const comboBonus = Math.min(4, Math.floor(comboCount / 2)) * 4;
+              const earnedCoins = (CONFIG.prices[g.order] * mult) + comboBonus;
+              const earnedPts = (CONFIG.points[g.order] * mult) + (comboCount * 3);
+
+              cashRegister.money += earnedCoins;
+              save.points += earnedPts;
+              t.guest = null;
+              t.dirty = true;
+
+              if (feverTimer === 0) {
+                feverEnergy = Math.min(100, feverEnergy + 14);
+                if (feverEnergy >= 100) {
+                  feverTimer = 1200; // 20 ثانية Rush Mode
+                  addFloat(480, 220, '🔥 RUSH-MODUS AKTIV (2x)! 🔥', '#ff6f00');
+                  playSound(880, 'triangle', 0.3);
+                }
+              }
+
+              mysteryBox.servedCounter++;
+              if (mysteryBox.servedCounter >= 7 && !mysteryBox.active) {
+                mysteryBox.servedCounter = 0;
+                mysteryBox.active = true;
+                mysteryBox.timer = 720; // 12 ثانية لالتقاط الصندوق
+              }
+
+              persist(); updateHud(); checkStageProgress();
+            }
+          }
+        }
+      });
     }
-
+    // =========================================================================
+    // 6. الرسومات الواقعية 2.5D للغرف والماكينات والشخصيات
+    // =========================================================================
     function draw3DBox(x, y, w, h, depth, topCol, frontCol, sideCol) {
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath(); ctx.ellipse(x + 4, y + h/2 + 6, w * 0.55, h * 0.25, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = frontCol;
       ctx.fillRect(x - w/2, y - h/2, w, h);
-      ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 1.5;
       ctx.strokeRect(x - w/2, y - h/2, w, h);
 
       ctx.fillStyle = topCol;
@@ -350,91 +988,107 @@
     }
 
     function drawPizzaOven(x, y, stock, timer) {
-      draw3DBox(x, y + 14, 78, 36, 16, '#bdbdbd', '#8d6e63', '#5d4037');
+      draw3DBox(x, y + 14, 78, 34, 15, '#bdbdbd', '#8d6e63', '#5d4037');
       ctx.fillStyle = '#b71c1c';
-      ctx.beginPath(); ctx.arc(x, y - 4, 34, Math.PI, 0); ctx.lineTo(x + 34, y + 6); ctx.lineTo(x - 34, y + 6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y - 4, 33, Math.PI, 0); ctx.lineTo(x + 33, y + 6); ctx.lineTo(x - 33, y + 6); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#4e0000'; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#616161';
-      ctx.fillRect(x + 14, y - 46, 12, 22); ctx.strokeRect(x + 14, y - 46, 12, 22);
+      ctx.fillRect(x + 14, y - 44, 12, 20); ctx.strokeRect(x + 14, y - 44, 12, 20);
       ctx.fillStyle = '#212121';
-      ctx.beginPath(); ctx.arc(x - 2, y + 6, 16, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 2, y + 6, 15, Math.PI, 0); ctx.fill();
       if (timer > 0) {
-        const flicker = Math.sin(animTick * 0.4) * 3;
-        ctx.fillStyle = '#ff6d00';
-        ctx.beginPath(); ctx.arc(x - 2, y + 6, 11 + flicker * 0.4, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#ffd600';
-        ctx.beginPath(); ctx.arc(x - 2, y + 6, 6, Math.PI, 0); ctx.fill();
+        const fl = Math.sin(animTick * 0.4) * 2.5;
+        ctx.fillStyle = '#ff6d00'; ctx.beginPath(); ctx.arc(x - 2, y + 6, 11 + fl * 0.4, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#ffd600'; ctx.beginPath(); ctx.arc(x - 2, y + 6, 6, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#333'; ctx.fillRect(x - 28, y + 34, 56, 6);
+        ctx.fillStyle = '#ff9100'; ctx.fillRect(x - 28, y + 34, 56 * timer, 6);
       }
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
-      ctx.fillText(`Pizza (${stock})`, x - 6, y - 46);
-      if (timer > 0) {
-        ctx.fillStyle = '#333'; ctx.fillRect(x - 28, y + 36, 56, 7);
-        ctx.fillStyle = '#ff9100'; ctx.fillRect(x - 28, y + 36, 56 * timer, 7);
-      }
-      if (stock > 0) { ctx.font = '24px Arial'; ctx.fillText('🍕', x, y + 18); }
+      if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍕', x, y + 18); }
     }
 
     function drawCoffeeMachine(x, y, stock, timer) {
-      draw3DBox(x, y + 16, 76, 32, 16, '#d7ccc8', '#6d4c41', '#4e342e');
-      draw3DBox(x, y - 10, 56, 38, 12, '#cfd8dc', '#90a4ae', '#546e7a');
+      draw3DBox(x, y + 15, 74, 30, 14, '#d7ccc8', '#6d4c41', '#4e342e');
+      draw3DBox(x, y - 10, 54, 36, 11, '#cfd8dc', '#90a4ae', '#546e7a');
       ctx.fillStyle = 'rgba(62, 39, 35, 0.85)';
-      ctx.beginPath(); ctx.roundRect(x - 12, y - 42, 24, 16, 5); ctx.fill();
-      ctx.strokeStyle = '#37474f'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#263238';
-      ctx.fillRect(x - 18, y - 12, 36, 18);
-      ctx.fillStyle = '#111';
-      ctx.fillRect(x - 6, y - 14, 12, 5);
-      ctx.fillRect(x + 6, y - 13, 14, 3);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(x - 6, y - 2, 12, 8);
+      ctx.beginPath(); ctx.roundRect(x - 11, y - 40, 22, 14, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#263238'; ctx.fillRect(x - 17, y - 12, 34, 17);
+      ctx.fillStyle = '#111'; ctx.fillRect(x - 6, y - 14, 12, 5); ctx.fillRect(x + 6, y - 13, 13, 3);
+      ctx.fillStyle = '#fff'; ctx.fillRect(x - 6, y - 2, 12, 7);
       if (timer > 0) {
         ctx.strokeStyle = '#d7ccc8'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x, y - 2); ctx.stroke();
+        ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
+        ctx.fillStyle = '#ffca28'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
       }
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
-      ctx.fillText(`Kaffee (${stock})`, x, y - 48);
-      if (timer > 0) {
-        ctx.fillStyle = '#333'; ctx.fillRect(x - 28, y + 36, 56, 7);
-        ctx.fillStyle = '#ffca28'; ctx.fillRect(x - 28, y + 36, 56 * timer, 7);
-      }
-      if (stock > 0) { ctx.font = '23px Arial'; ctx.fillText('☕', x, y + 18); }
+      if (stock > 0) { ctx.font = '22px Arial'; ctx.textAlign = 'center'; ctx.fillText('☕', x, y + 17); }
     }
 
     function drawIceMachine(x, y, stock, timer) {
-      draw3DBox(x, y + 16, 76, 32, 16, '#f8bbd0', '#ad1457', '#880e4f');
-      draw3DBox(x, y - 12, 54, 42, 12, '#ffffff', '#fce4ec', '#f48fb1');
-      ctx.fillStyle = '#ff80ab'; ctx.fillRect(x - 18, y - 44, 15, 14);
-      ctx.fillStyle = '#80d8ff'; ctx.fillRect(x + 3, y - 44, 15, 14);
-      ctx.fillStyle = '#37474f';
-      ctx.fillRect(x - 12, y - 16, 24, 6);
-      ctx.fillStyle = '#d84315';
-      ctx.fillRect(x - 10, y - 22, 3, 8);
-      ctx.fillRect(x + 7, y - 22, 3, 8);
-
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
-      ctx.fillText(`Eis (${stock})`, x, y - 50);
+      draw3DBox(x, y + 15, 74, 30, 14, '#f8bbd0', '#ad1457', '#880e4f');
+      draw3DBox(x, y - 11, 52, 38, 11, '#ffffff', '#fce4ec', '#f48fb1');
+      ctx.fillStyle = '#ff80ab'; ctx.fillRect(x - 17, y - 41, 14, 13);
+      ctx.fillStyle = '#80d8ff'; ctx.fillRect(x + 3, y - 41, 14, 13);
+      ctx.fillStyle = '#37474f'; ctx.fillRect(x - 11, y - 15, 22, 6);
       if (timer > 0) {
-        ctx.fillStyle = '#333'; ctx.fillRect(x - 28, y + 36, 56, 7);
-        ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 28, y + 36, 56 * timer, 7);
+        ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
+        ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
       }
-      if (stock > 0) { ctx.font = '24px Arial'; ctx.fillText('🍦', x, y + 18); }
+      if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍦', x, y + 17); }
     }
 
-    function drawChar(c, x, y, walk, stackArr, moodIcon, hatColor) {
+    function drawJuiceMachine(x, y, stock, timer) {
+      draw3DBox(x, y + 15, 74, 30, 14, '#c8e6c9', '#2e7d32', '#1b5e20');
+      draw3DBox(x, y - 10, 50, 34, 11, '#e8f5e9', '#a5d6a7', '#66bb6a');
+      // قبة زجاجية مليئة بالبرتقال
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.beginPath(); ctx.arc(x, y - 28, 16, Math.PI, 0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff9800';
+      ctx.beginPath(); ctx.arc(x - 5, y - 31, 5, 0, Math.PI*2); ctx.arc(x + 5, y - 31, 5, 0, Math.PI*2); ctx.arc(x, y - 36, 5, 0, Math.PI*2); ctx.fill();
+      if (timer > 0) {
+        ctx.fillStyle = '#333'; ctx.fillRect(x - 26, y + 33, 52, 6);
+        ctx.fillStyle = '#76ff03'; ctx.fillRect(x - 26, y + 33, 52 * timer, 6);
+      }
+      if (stock > 0) { ctx.font = '23px Arial'; ctx.textAlign = 'center'; ctx.fillText('🍹', x, y + 17); }
+    }
+
+    // رسم الشخصيات: باندا Bubu (الوحيدة باسم)، قطط البيتزا على قدمين (بدون أسماء)، والبشر المتنوعين (بدون أسماء)
+    function drawCharacter(opts) {
+      const { x, y, walk, stack, species, shirt, skin, hair, hat, trim, showName, isVip, hasGlasses, hasHat, mood } = opts;
       const sw = Math.sin(walk) * 5;
+
+      // ظل دائري
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath(); ctx.ellipse(x, y + 25, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = '#263238';
+      // ذيل القط للقطط فقط (Tutu & Hunter)
+      if (species === 'cat') {
+        const tailWag = Math.sin(animTick * 0.18 + x) * 5;
+        ctx.strokeStyle = furColor = shirt === '#ff9800' ? '#e65100' : '#ff7043';
+        ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x - 10, y + 6);
+        ctx.quadraticCurveTo(x - 24, y + tailWag, x - 22, y - 10 + tailWag);
+        ctx.stroke();
+      }
+
+      // الأرجل على قدمين
+      ctx.fillStyle = species === 'panda' ? '#212121' : (species === 'cat' ? (shirt === '#ff9800' ? '#f57c00' : '#ff8a65') : '#263238');
       ctx.fillRect(x - 10, y + 9 + sw * 0.5, 8, 14);
       ctx.fillRect(x + 2, y + 9 - sw * 0.5, 8, 14);
 
-      ctx.fillStyle = c.shirt;
+      // الجسم والملابس
+      ctx.fillStyle = shirt;
       ctx.beginPath(); ctx.roundRect(x - 13, y - 11, 26, 22, 6); ctx.fill();
       ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (trim) {
+        ctx.fillStyle = trim;
+        ctx.fillRect(x - 3, y - 10, 6, 20);
+      }
 
-      ctx.fillStyle = c.skin;
-      if (stackArr && stackArr.length > 0) {
+      // الأذرع
+      const armCol = species === 'panda' ? '#212121' : skin;
+      ctx.fillStyle = armCol;
+      if (stack && stack.length > 0) {
         ctx.fillRect(x - 18, y - 22, 6, 14);
         ctx.fillRect(x + 12, y - 22, 6, 14);
       } else {
@@ -442,444 +1096,329 @@
         ctx.fillRect(x + 12, y - 8 + sw * 0.6, 6, 14);
       }
 
-      ctx.fillStyle = c.skin;
-      ctx.beginPath(); ctx.roundRect(x - 12, y - 33, 24, 22, 7); ctx.fill(); ctx.stroke();
+      // الرأس
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.roundRect(x - 12, y - 33, 24, 22, 8); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = c.hair;
-      if (c.panda) {
-        ctx.beginPath(); ctx.arc(x - 10, y - 34, 5, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(x + 10, y - 34, 5, 0, Math.PI*2); ctx.fill();
-      } else if (!hatColor) {
-        ctx.fillRect(x - 12, y - 35, 24, 6);
+      // تفاصيل الوجه حسب النوع
+      if (species === 'panda') {
+        // آذان الباندا السوداء
+        ctx.fillStyle = '#212121';
+        ctx.beginPath(); ctx.arc(x - 10, y - 34, 5.5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + 10, y - 34, 5.5, 0, Math.PI*2); ctx.fill();
+        // بقع العيون السوداء
+        ctx.beginPath(); ctx.ellipse(x - 5, y - 22, 4, 5, -0.2, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x + 5, y - 22, 4, 5, 0.2, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(x - 6, y - 23, 2, 2); ctx.fillRect(x + 4, y - 23, 2, 2);
+      } else if (species === 'cat') {
+        // آذان القط المثلثة وشوارب
+        ctx.fillStyle = skin;
+        ctx.beginPath(); ctx.moveTo(x - 12, y - 30); ctx.lineTo(x - 14, y - 41); ctx.lineTo(x - 4, y - 33); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 12, y - 30); ctx.lineTo(x + 14, y - 41); ctx.lineTo(x + 4, y - 33); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111';
+        ctx.fillRect(x - 6, y - 23, 3, 4); ctx.fillRect(x + 3, y - 23, 3, 4);
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath(); ctx.arc(x, y - 18, 2.2, 0, Math.PI*2); ctx.fill();
+      } else {
+        // البشر (شعر، عيون، نظارات، قبعات، أو تاج VIP)
+        if (!hat && !hasHat) {
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 12, y - 35, 24, 6);
+        }
+        ctx.fillStyle = '#111';
+        ctx.fillRect(x - 6, y - 23, 3, 4); ctx.fillRect(x + 3, y - 23, 3, 4);
+        if (hasGlasses) {
+          ctx.fillStyle = '#111';
+          ctx.fillRect(x - 9, y - 24, 7, 5); ctx.fillRect(x + 2, y - 24, 7, 5);
+          ctx.fillRect(x - 2, y - 22, 4, 2);
+        }
+        if (hasHat) {
+          ctx.fillStyle = '#d84315';
+          ctx.fillRect(x - 13, y - 35, 26, 5);
+          ctx.fillRect(x - 9, y - 41, 18, 6);
+        }
+        if (isVip) {
+          ctx.fillStyle = '#ffd600';
+          ctx.beginPath();
+          ctx.moveTo(x - 9, y - 34); ctx.lineTo(x - 9, y - 43); ctx.lineTo(x - 4, y - 38);
+          ctx.lineTo(x, y - 45); ctx.lineTo(x + 4, y - 38); ctx.lineTo(x + 9, y - 43); ctx.lineTo(x + 9, y - 34);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
       }
 
-      if (hatColor) {
-        ctx.fillStyle = hatColor;
-        ctx.beginPath(); ctx.arc(x, y - 38, 11, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-        ctx.fillRect(x - 10, y - 36, 20, 6);
+      // قبعة الشيف للطاقم
+      if (hat) {
+        ctx.fillStyle = hat;
+        ctx.beginPath(); ctx.arc(x, y - 40, 10, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(x - 9, y - 37, 18, 5);
       }
 
-      ctx.fillStyle = '#111';
-      ctx.fillRect(x - 6, y - 23, 3, 4);
-      ctx.fillRect(x + 3, y - 23, 3, 4);
+      // الاسم يظهر فقط للباندا Bubu حسب طلبك!
+      if (showName) {
+        const topOffset = (stack && stack.length > 0) ? -44 - (stack.length * 15) : -46;
+        ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#111';
+        ctx.fillText(showName, x, y + topOffset);
+      }
 
-      const topOffset = (stackArr && stackArr.length > 0) ? -44 - (stackArr.length * 15) : -46;
-      ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#222';
-      ctx.fillText(c.name, x, y + topOffset);
+      if (mood) { ctx.font = '16px Arial'; ctx.fillText(mood, x + 23, y - 28); }
 
-      if (moodIcon) { ctx.font = '16px Arial'; ctx.fillText(moodIcon, x + 24, y - 28); }
-
-      if (stackArr) {
-        stackArr.forEach((item, idx) => {
-          ctx.font = '21px Arial';
-          const icon = item === 'pizza' ? '🍕' : (item === 'coffee' ? '☕' : (item === 'ice' ? '🍦' : '🍽️'));
+      if (stack) {
+        stack.forEach((item, idx) => {
+          ctx.font = '21px Arial'; ctx.textAlign = 'center';
+          const icon = item === 'pizza' ? '🍕' : (item === 'coffee' ? '☕' : (item === 'ice' ? '🍦' : (item === 'juice' ? '🍹' : '🍽️')));
           ctx.fillText(icon, x, y - 25 - (idx * 15));
         });
       }
     }
 
-    const keys = {}; let dragging = false;
-    window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
-    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-    function setTargetFromEvent(e) {
-      const r = canvas.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
-      player.tx = (cx - r.left) * (canvas.width / r.width);
-      player.ty = (cy - r.top) * (canvas.height / r.height);
-    }
-    canvas.addEventListener('mousedown', e => { dragging = true; setTargetFromEvent(e); });
-    canvas.addEventListener('mousemove', e => { if (dragging) setTargetFromEvent(e); });
-    window.addEventListener('mouseup', () => dragging = false);
-    canvas.addEventListener('touchstart', e => { e.preventDefault(); dragging = true; setTargetFromEvent(e); });
-    canvas.addEventListener('touchmove', e => { e.preventDefault(); if (dragging) setTargetFromEvent(e); });
-    window.addEventListener('touchend', () => dragging = false);
-
-    function toggleUpg(show) { document.getElementById('upgModal').style.display = show ? 'flex' : 'none'; if (show) renderUpg(); }
-    function renderUpg() {
-      const sCost = save.speedLvl * 50;
-      const cCost = save.capacityLvl * 60;
-      const mCost = save.machineLvl * 65;
-      const wsCost = save.workerSpeedLvl * 60;
-      const wcCost = save.workerCapLvl * 75;
-      const wCap = CONFIG.workerBaseCap + (save.workerCapLvl - 1);
-
-      document.getElementById('upgList').innerHTML = `
-        <div class="upg-item"><div><strong>👟 Tutu Lauf-Tempo</strong> (Stufe ${save.speedLvl})</div><button class="buy-btn" onclick="buyUpg('speed')">${sCost} €</button></div>
-        <div class="upg-item"><div><strong>🥞 Tutu Trage-Kapazität</strong> (${CONFIG.playerBaseCap + save.capacityLvl - 1} Items)</div><button class="buy-btn" onclick="buyUpg('cap')">${cCost} €</button></div>
-        <div class="upg-item"><div><strong>🔥 Maschinen-Tempo</strong> (Stufe ${save.machineLvl})</div><button class="buy-btn" onclick="buyUpg('machine')">${mCost} €</button></div>
-        <div class="upg-item"><div><strong>⚡ Personal-Tempo</strong> (Alle Arbeiter, Stufe ${save.workerSpeedLvl})</div><button class="buy-btn" onclick="buyUpg('wSpeed')">${wsCost} €</button></div>
-        <div class="upg-item"><div><strong>🍽️ Personal-Kapazität</strong> (${wCap} Teller/Items pro Arbeiter)</div><button class="buy-btn" onclick="buyUpg('wCap')">${wcCost} €</button></div>
-      `;
-    }
-    function buyUpg(t) {
-      if (t === 'speed')   { const c = save.speedLvl * 50;       if (save.coins >= c) { save.coins -= c; save.speedLvl++; playBeep(600); } }
-      if (t === 'cap')     { const c = save.capacityLvl * 60;    if (save.coins >= c) { save.coins -= c; save.capacityLvl++; playBeep(600); } }
-      if (t === 'machine') { const c = save.machineLvl * 65;     if (save.coins >= c) { save.coins -= c; save.machineLvl++; playBeep(600); } }
-      if (t === 'wSpeed')  { const c = save.workerSpeedLvl * 60; if (save.coins >= c) { save.coins -= c; save.workerSpeedLvl++; playBeep(600); } }
-      if (t === 'wCap')    { const c = save.workerCapLvl * 75;   if (save.coins >= c) { save.coins -= c; save.workerCapLvl++; playBeep(600); } }
-      persist(); renderUpg(); updateTop();
-    }
-
-    function stepTo(obj, tx, ty, spd) {
-      const dx = tx - obj.x, dy = ty - obj.y, d = Math.hypot(dx, dy);
-      if (d > spd) { obj.x += (dx / d) * spd; obj.y += (dy / d) * spd; obj.walk += 0.24; return false; }
-      return true;
-    }
-
-    function runStationWorker(aiObj, itemType, idleX, idleY, wSpd, wCap) {
-      const st = stations[itemType];
-      if (aiObj.stack.length > 0) {
-        const targetT = tables.find(t => t.unlocked && t.guest && t.guest.state === 'waiting' && t.guest.order === itemType);
-        if (targetT) {
-          if (stepTo(aiObj, targetT.x - 45, targetT.y, wSpd)) {
-            aiObj.stack.pop();
-            targetT.guest.state = 'eating';
-            targetT.guest.eatTime = 160;
-            playBeep(520, 'sine', 0.1);
-          }
-        } else {
-          if (stepTo(aiObj, stations.trash.x, stations.trash.y + 30, wSpd)) {
-            aiObj.stack = [];
-          }
-        }
-        return;
-      }
-
-      const waitingGuests = tables.filter(t => t.unlocked && t.guest && t.guest.state === 'waiting' && t.guest.order === itemType).length;
-      if (waitingGuests > 0 && st.stock > 0 && aiObj.stack.length < Math.min(wCap, waitingGuests)) {
-        if (stepTo(aiObj, st.x + 52, st.y, wSpd) && st.stock > 0) {
-          st.stock--;
-          aiObj.stack.push(itemType);
-        }
-      } else {
-        stepTo(aiObj, idleX, idleY, wSpd);
-      }
-    }
-
-    function updateAll() {
-      animTick++;
-      const pSpd = CONFIG.playerBaseSpeed + (save.speedLvl - 1) * 0.5;
-      const pCap = CONFIG.playerBaseCap + (save.capacityLvl - 1);
-      const wSpd = CONFIG.workerBaseSpeed + (save.workerSpeedLvl - 1) * 0.4;
-      const wCap = CONFIG.workerBaseCap + (save.workerCapLvl - 1);
-      let moved = false;
-
-      if (keys['arrowup'] || keys['w']) { player.y -= pSpd; player.ty = player.y; moved = true; }
-      if (keys['arrowdown'] || keys['s']) { player.y += pSpd; player.ty = player.y; moved = true; }
-      if (keys['arrowleft'] || keys['a']) { player.x -= pSpd; player.tx = player.x; moved = true; }
-      if (keys['arrowright'] || keys['d']) { player.x += pSpd; player.tx = player.x; moved = true; }
-      if (!moved && !stepTo(player, player.tx, player.ty, pSpd)) moved = true;
-      if (moved) player.walk += 0.24;
-
-      player.x = Math.max(45, Math.min(915, player.x));
-      player.y = Math.max(115, Math.min(555, player.y));
-
-      const mMult = 1 + (save.machineLvl - 1) * 0.35;
-
-      if (getNeededCount('pizza') > 0 && stations.pizza.stock < stations.pizza.max) {
-        stations.pizza.timer += (1 / (CONFIG.pizzaCookTime * 60)) * mMult;
-        if (stations.pizza.timer >= 1) { stations.pizza.timer = 0; stations.pizza.stock++; }
-      } else { stations.pizza.timer = 0; }
-
-      if (save.builtCoffee && getNeededCount('coffee') > 0 && stations.coffee.stock < stations.coffee.max) {
-        stations.coffee.timer += (1 / (CONFIG.coffeeCookTime * 60)) * mMult;
-        if (stations.coffee.timer >= 1) { stations.coffee.timer = 0; stations.coffee.stock++; }
-      } else { stations.coffee.timer = 0; }
-
-      if (save.builtIce && getNeededCount('ice') > 0 && stations.ice.stock < stations.ice.max) {
-        stations.ice.timer += (1 / (CONFIG.iceCookTime * 60)) * mMult;
-        if (stations.ice.timer >= 1) { stations.ice.timer = 0; stations.ice.stock++; }
-      } else { stations.ice.timer = 0; }
-
-      if (Math.hypot(player.x - stations.pizza.x, player.y - stations.pizza.y) < 62 && stations.pizza.stock > 0 && canTakeItem('pizza') && player.stack.length < pCap && !player.stack.includes('dirty')) {
-        stations.pizza.stock--; player.stack.push('pizza'); playBeep(440);
-      }
-      if (save.builtCoffee && Math.hypot(player.x - stations.coffee.x, player.y - stations.coffee.y) < 62 && stations.coffee.stock > 0 && canTakeItem('coffee') && player.stack.length < pCap && !player.stack.includes('dirty')) {
-        stations.coffee.stock--; player.stack.push('coffee'); playBeep(440);
-      }
-      if (save.builtIce && Math.hypot(player.x - stations.ice.x, player.y - stations.ice.y) < 62 && stations.ice.stock > 0 && canTakeItem('ice') && player.stack.length < pCap && !player.stack.includes('dirty')) {
-        stations.ice.stock--; player.stack.push('ice'); playBeep(440);
-      }
-
-      if (Math.hypot(player.x - stations.trash.x, player.y - stations.trash.y) < 52 && player.stack.some(i => i !== 'dirty')) {
-        player.stack = player.stack.filter(i => i === 'dirty');
-        addFloat(stations.trash.x, stations.trash.y - 30, 'Weggeworfen! 🗑️', '#d84315');
-        playBeep(220, 'sawtooth', 0.15);
-      }
-
-      if (Math.hypot(player.x - stations.sink.x, player.y - stations.sink.y) < 55 && player.stack.includes('dirty')) {
-        player.stack = player.stack.filter(i => i !== 'dirty');
-        addFloat(stations.sink.x, stations.sink.y - 30, 'Sauber! ✨', '#0288d1');
-        playBeep(680);
-      }
-
-      if (cashMat.money > 0 && Math.hypot(player.x - cashMat.x, player.y - cashMat.y) < 55) {
-        save.coins += cashMat.money;
-        addFloat(cashMat.x, cashMat.y - 25, `+${cashMat.money} €`, '#00c853');
-        cashMat.money = 0; persist(); updateTop();
-        playBeep(820, 'triangle', 0.16);
-      }
-
-      buildPads.forEach(bp => {
-        if (!bp.req() || bp.done()) return;
-        if (Math.hypot(player.x - bp.x, player.y - bp.y) < 50 && save.coins >= bp.cost) {
-          bp.progress += 2.3;
-          if (bp.progress >= 100) {
-            save.coins -= bp.cost;
-            if (bp.id === 'cleaner') save.hiredCleaner = true;
-            if (bp.id === 'pizzaWorker') save.hiredPizzaWorker = true;
-            if (bp.id === 'coffee') save.builtCoffee = true;
-            if (bp.id === 'coffeeWorker') save.hiredCoffeeWorker = true;
-            if (bp.id === 'table2') { save.builtTable2 = true; tables[1].unlocked = true; }
-            if (bp.id === 'ice') save.builtIce = true;
-            if (bp.id === 'iceWorker') save.hiredIceWorker = true;
-            addFloat(bp.x, bp.y - 35, 'Freigeschaltet! 🎉', '#ff6f00');
-            persist(); updateTop();
-            playBeep(740, 'triangle', 0.22);
-          }
-        } else {
-          bp.progress = Math.max(0, bp.progress - 1);
-        }
-      });
-
-      if (save.hiredCleaner) {
-        const dirtyT = tables.find(t => t.unlocked && t.dirty);
-        if (dirtyT && cleanerAI.stack.length < wCap) {
-          if (stepTo(cleanerAI, dirtyT.x - 42, dirtyT.y, wSpd)) {
-            dirtyT.dirty = false;
-            cleanerAI.stack.push('dirty');
-            playBeep(480, 'sine', 0.08);
-          }
-        } else if (cleanerAI.stack.length > 0) {
-          if (stepTo(cleanerAI, stations.sink.x + 45, stations.sink.y, wSpd)) {
-            cleanerAI.stack = [];
-            playBeep(660, 'sine', 0.1);
-          }
-        } else {
-          stepTo(cleanerAI, 480, 510, wSpd);
-        }
-      }
-
-      if (save.hiredPizzaWorker) runStationWorker(pizzaAI, 'pizza', 185, 175, wSpd, wCap);
-      if (save.hiredCoffeeWorker && save.builtCoffee) runStationWorker(coffeeAI, 'coffee', 185, 310, wSpd, wCap);
-      if (save.hiredIceWorker && save.builtIce) runStationWorker(iceAI, 'ice', 185, 445, wSpd, wCap);
-
-      spawnTick++;
-      if (spawnTick > 165 && queue.length < 4) {
-        spawnTick = 0;
-        const p = profiles[Math.floor(Math.random() * profiles.length)];
-        let menu = ['pizza'];
-        if (save.builtCoffee) menu.push('coffee');
-        if (save.builtIce) menu.push('ice');
-        const ord = menu[Math.floor(Math.random() * menu.length)];
-        queue.push({ ...p, x: 400, y: 600, order: ord, patience: 100, state: 'queue', eatTime: 0, walk: 0 });
-      }
-
-      for (let i = queue.length - 1; i >= 0; i--) {
-        const g = queue[i];
-        stepTo(g, 400, 285 + i * 65, 2.2);
-        g.patience -= (100 / (CONFIG.guestPatienceSeconds * 60));
-        if (g.patience <= 0) {
-          queue.splice(i, 1);
-          save.reputation = Math.max(1.0, save.reputation - 0.1);
-          addFloat(g.x, g.y - 30, 'Zu langsam! 😡', '#d50000');
-          persist(); updateTop();
-        }
-      }
-
-      if (queue.length > 0) {
-        const freeT = tables.find(t => t.unlocked && !t.guest && !t.dirty);
-        if (freeT && Math.hypot(queue[0].x - 400, queue[0].y - 285) < 15) {
-          const g = queue.shift(); g.state = 'walking'; freeT.guest = g;
-        }
-      }
-
-      tables.forEach(t => {
-        if (!t.unlocked) return;
-        if (t.dirty && Math.hypot(player.x - t.x, player.y - t.y) < 62 && player.stack.length < pCap && (player.stack.length === 0 || player.stack.includes('dirty'))) {
-          t.dirty = false; player.stack.push('dirty'); playBeep(480);
-        }
-        if (t.guest) {
-          const g = t.guest;
-          if (g.state === 'walking') {
-            if (stepTo(g, t.x + 40, t.y, 2.5)) g.state = 'waiting';
-          } else if (g.state === 'waiting') {
-            g.patience -= (100 / (CONFIG.guestPatienceSeconds * 60));
-            const idx = player.stack.indexOf(g.order);
-            if (idx > -1 && Math.hypot(player.x - t.x, player.y - t.y) < 68) {
-              player.stack.splice(idx, 1); g.state = 'eating'; g.eatTime = 160; playBeep(540);
-            } else if (g.patience <= 0) {
-              t.guest = null; save.reputation = Math.max(1.0, save.reputation - 0.2);
-              addFloat(t.x, t.y - 35, 'Wütend! 😡', '#d50000'); persist(); updateTop();
-            }
-          } else if (g.state === 'eating') {
-            g.eatTime--;
-            if (g.eatTime <= 0) {
-              const basePay = g.order === 'pizza' ? CONFIG.pizzaPrice : (g.order === 'coffee' ? CONFIG.coffeePrice : CONFIG.icePrice);
-              const tip = g.patience > 55 ? 7 : 0;
-              cashMat.money += (basePay + tip);
-              t.guest = null; t.dirty = true; save.served++;
-              save.reputation = Math.min(5.0, save.reputation + 0.1);
-              persist(); updateTop();
-            }
-          }
-        }
-      });
-
-      const guide = getCurrentGuide();
-      document.getElementById('questText').innerText = guide.text;
-      document.getElementById('questSub').innerText = guide.sub;
-    }
-
     function drawAll() {
-      ctx.clearRect(0, 0, 960, 600);
+      ctx.clearRect(0, 0, 1040, 620);
 
+      // توهج ذهبي خفيف أثناء وضع Rush Mode
+      if (feverTimer > 0) {
+        ctx.fillStyle = 'rgba(255, 214, 0, 0.14)';
+        ctx.fillRect(0, 0, 1040, 620);
+      }
+
+      // الجدار الخلفي 2.5D
       ctx.fillStyle = '#4e342e';
-      ctx.fillRect(0, 0, 960, 96);
+      ctx.fillRect(0, 0, 1040, 96);
       ctx.fillStyle = '#795548';
-      ctx.fillRect(0, 82, 960, 14);
+      ctx.fillRect(0, 82, 1040, 14);
 
-      ctx.fillStyle = '#263238'; ctx.fillRect(435, 22, 110, 50);
-      ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2; ctx.strokeRect(435, 22, 110, 50);
+      // لوحة قائمة الطعام والأسعار على الجدار
+      ctx.fillStyle = '#263238'; ctx.fillRect(465, 22, 145, 50);
+      ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2; ctx.strokeRect(465, 22, 145, 50);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
-      ctx.fillText('🍕 25€ | ☕ 18€', 490, 42);
-      ctx.fillText('🍦 22€ | +Tip!', 490, 60);
+      ctx.fillText('🍕 26€ | ☕ 18€', 537, 42);
+      ctx.fillText('🍦 22€ | 🍹 28€', 537, 60);
 
-      for (let y = 96; y < 600; y += 44) {
-        for (let x = 0; x < 325; x += 44) {
+      // 1. أرضية المطبخ (اليسار: 0 -> 320)
+      for (let y = 96; y < 620; y += 44) {
+        for (let x = 0; x < 320; x += 44) {
           ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#f5ebe0' : '#e3d5ca';
           ctx.fillRect(x, y, 44, 44);
         }
       }
 
-      for (let y = 96; y < 600; y += 44) {
-        for (let x = 325; x < 960; x += 44) {
+      // 2. أرضية الصالة الرئيسية (320 -> 660)
+      for (let y = 96; y < 620; y += 44) {
+        for (let x = 320; x < 660; x += 44) {
           ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#faeedc' : '#f0dec2';
           ctx.fillRect(x, y, 44, 44);
         }
       }
 
-      ctx.fillStyle = '#b71c1c';
-      ctx.beginPath(); ctx.roundRect(365, 555, 70, 40, 8); ctx.fill();
-      ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.stroke();
-
-      draw3DBox(325, 145, 14, 95, 12, '#a1887f', '#6d4c41', '#4e342e');
-      draw3DBox(325, 475, 14, 230, 12, '#a1887f', '#6d4c41', '#4e342e');
-
-      [[925, 125], [925, 555]].forEach(([px, py]) => {
-        draw3DBox(px, py + 10, 24, 22, 8, '#d84315', '#bf360c', '#870000');
-        ctx.fillStyle = '#2e7d32';
-        ctx.beginPath(); ctx.arc(px, py - 8, 16, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#4caf50';
-        ctx.beginPath(); ctx.arc(px - 5, py - 12, 10, 0, Math.PI*2); ctx.fill();
-      });
-
-      ctx.fillStyle = 'rgba(0, 200, 83, 0.22)';
-      ctx.beginPath(); ctx.roundRect(cashMat.x - 42, cashMat.y - 36, 84, 72, 12); ctx.fill();
-      ctx.strokeStyle = '#00c853'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#1b5e20'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
-      ctx.fillText('💵 KASSE', cashMat.x, cashMat.y - 42);
-      if (cashMat.money > 0) {
-        const bounce = Math.sin(animTick * 0.15) * 4;
-        ctx.font = 'bold 17px Arial';
-        ctx.fillText(`💰 ${cashMat.money}€`, cashMat.x, cashMat.y + 6 + bounce);
+      // 3. الغرفة الثانية (660 -> 850)
+      if (save.builtRoom2) {
+        for (let y = 96; y < 620; y += 44) {
+          for (let x = 660; x < 850; x += 44) {
+            ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#e8f5e9' : '#dcedc8';
+            ctx.fillRect(x, y, 44, 44);
+          }
+        }
+        draw3DBox(660, 140, 12, 85, 10, '#a1887f', '#6d4c41', '#4e342e');
+        draw3DBox(660, 500, 12, 220, 10, '#a1887f', '#6d4c41', '#4e342e');
+      } else {
+        ctx.fillStyle = 'rgba(30, 22, 18, 0.78)';
+        ctx.fillRect(660, 96, 190, 524);
+        ctx.fillStyle = '#ffe0b2'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('🔒 Raum 2', 755, 300);
+        ctx.font = '12px Arial'; ctx.fillText('(Ab Phase 2 im Shop)', 755, 322);
       }
 
+      // 4. قسم VIP الفاخر (850 -> 1040)
+      if (save.builtVipRoom) {
+        for (let y = 96; y < 620; y += 44) {
+          for (let x = 850; x < 1040; x += 44) {
+            ctx.fillStyle = ((x/44 + y/44) % 2 === 0) ? '#ede7f6' : '#d1c4e9';
+            ctx.fillRect(x, y, 44, 44);
+          }
+        }
+        // سجادة VIP حمراء
+        ctx.fillStyle = 'rgba(183, 28, 28, 0.18)';
+        ctx.fillRect(875, 130, 140, 440);
+        draw3DBox(850, 140, 12, 85, 10, '#ffd54f', '#ff8f00', '#e65100');
+        draw3DBox(850, 500, 12, 220, 10, '#ffd54f', '#ff8f00', '#e65100');
+      } else {
+        ctx.fillStyle = 'rgba(20, 14, 28, 0.85)';
+        ctx.fillRect(850, 96, 190, 524);
+        ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('👑 VIP-Lounge', 945, 300);
+        ctx.font = '12px Arial'; ctx.fillText('(Ab Phase 3 im Shop)', 945, 322);
+      }
+
+      // سجادة الترحيب عند المدخل
+      ctx.fillStyle = '#b71c1c';
+      ctx.beginPath(); ctx.roundRect(390, 575, 70, 40, 8); ctx.fill();
+      ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.stroke();
+
+      // =====================================================================
+      // منطقة الفاصل المنطقية: كاونتر الخدمة والكاشير منذ البداية
+      // =====================================================================
+      draw3DBox(320, 165, 22, 135, 14, '#d7ccc8', '#8d6e63', '#5d4037');
+      draw3DBox(320, 485, 22, 250, 14, '#d7ccc8', '#8d6e63', '#5d4037');
+
+      // جهاز الكاشير المجسم (POS Register) على الكاونتر العلوي
+      draw3DBox(320, 195, 28, 26, 10, '#455a64', '#263238', '#111');
+      ctx.fillStyle = '#00e676'; ctx.fillRect(312, 186, 16, 9);
+
+      // سجادة الدفع أمام الكاشير
+      ctx.fillStyle = 'rgba(0, 200, 83, 0.22)';
+      ctx.beginPath(); ctx.roundRect(cashRegister.x - 24, cashRegister.y - 26, 56, 52, 10); ctx.fill();
+      ctx.strokeStyle = '#00c853'; ctx.lineWidth = 2; ctx.stroke();
+      if (cashRegister.money > 0) {
+        const bounce = Math.sin(animTick * 0.16) * 4;
+        ctx.fillStyle = '#1b5e20'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+        ctx.fillText(`💰${cashRegister.money}€`, cashRegister.x + 4, cashRegister.y + 5 + bounce);
+      }
+
+      // رسم الماكينات الواقعية
       drawPizzaOven(stations.pizza.x, stations.pizza.y, stations.pizza.stock, stations.pizza.timer);
       if (save.builtCoffee) drawCoffeeMachine(stations.coffee.x, stations.coffee.y, stations.coffee.stock, stations.coffee.timer);
-      if (save.builtIce) drawIceMachine(stations.ice.x, stations.ice.y, stations.ice.stock, stations.ice.timer);
+      if (save.builtIce)    drawIceMachine(stations.ice.x, stations.ice.y, stations.ice.stock, stations.ice.timer);
+      if (save.builtJuice)  drawJuiceMachine(stations.juice.x, stations.juice.y, stations.juice.stock, stations.juice.timer);
 
-      draw3DBox(stations.trash.x, stations.trash.y, 44, 46, 12, '#66bb6a', '#2e7d32', '#1b5e20');
-      ctx.font = '22px Arial'; ctx.fillText('🗑️', stations.trash.x, stations.trash.y + 8);
-      ctx.fillStyle = '#1b5e20'; ctx.font = 'bold 11px Arial';
-      ctx.fillText('Müll', stations.trash.x, stations.trash.y - 36);
+      // سلة المهملات وحوض الغسيل
+      draw3DBox(stations.trash.x, stations.trash.y, 42, 44, 11, '#66bb6a', '#2e7d32', '#1b5e20');
+      ctx.font = '21px Arial'; ctx.textAlign = 'center'; ctx.fillText('🗑️', stations.trash.x, stations.trash.y + 8);
 
-      draw3DBox(stations.sink.x, stations.sink.y, 62, 52, 14, '#4fc3f7', '#0288d1', '#01579b');
-      ctx.font = '24px Arial'; ctx.fillText('🧼', stations.sink.x, stations.sink.y + 8);
-      ctx.fillStyle = '#01579b'; ctx.font = 'bold 11px Arial';
-      ctx.fillText('Spüle', stations.sink.x, stations.sink.y - 40);
+      draw3DBox(stations.sink.x, stations.sink.y, 58, 50, 13, '#4fc3f7', '#0288d1', '#01579b');
+      ctx.font = '23px Arial'; ctx.fillText('🧼', stations.sink.x, stations.sink.y + 8);
 
-      buildPads.forEach(bp => {
-        if (!bp.req() || bp.done()) return;
-        ctx.fillStyle = 'rgba(0, 200, 83, 0.2)';
-        ctx.beginPath(); ctx.arc(bp.x, bp.y, 38, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#00c853'; ctx.lineWidth = 3; ctx.stroke();
-        if (bp.progress > 0) {
-          ctx.beginPath(); ctx.moveTo(bp.x, bp.y);
-          ctx.arc(bp.x, bp.y, 38, -Math.PI/2, -Math.PI/2 + (Math.PI*2*(bp.progress/100)));
-          ctx.fillStyle = 'rgba(0, 200, 83, 0.5)'; ctx.fill();
-        }
-        ctx.fillStyle = '#1b5e20'; ctx.font = 'bold 11px Arial';
-        ctx.fillText(bp.label, bp.x, bp.y + 52);
-      });
+      // صندوق الهدايا المفاجئ (Mystery Box)
+      if (mysteryBox.active) {
+        const mbBounce = Math.sin(animTick * 0.2) * 5;
+        ctx.fillStyle = 'rgba(255, 214, 0, 0.35)';
+        ctx.beginPath(); ctx.arc(mysteryBox.x, mysteryBox.y, 26, 0, Math.PI*2); ctx.fill();
+        ctx.font = '28px Arial'; ctx.fillText('🎁', mysteryBox.x, mysteryBox.y + 9 + mbBounce);
+      }
 
-      tables.forEach(t => {
-        if (!t.unlocked) return;
+      // الطاولات
+      tables.forEach((t, idx) => {
+        if (!save.tablesUnlocked[idx]) return;
+        const isVipT = t.room === 3;
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
-        ctx.beginPath(); ctx.ellipse(t.x + 3, t.y + 12, 34, 24, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#4e342e';
-        ctx.beginPath(); ctx.ellipse(t.x, t.y + 6, 32, 23, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.ellipse(t.x, t.y, 32, 23, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#d32f2f'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(t.x + 3, t.y + 12, 33, 23, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isVipT ? '#ffb300' : '#4e342e';
+        ctx.beginPath(); ctx.ellipse(t.x, t.y + 6, 31, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isVipT ? '#fffde7' : '#ffffff';
+        ctx.beginPath(); ctx.ellipse(t.x, t.y, 31, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isVipT ? '#ffd600' : '#d32f2f'; ctx.lineWidth = 3; ctx.stroke();
 
-        draw3DBox(t.x + 40, t.y, 20, 24, 8, '#bcaaa4', '#8d6e63', '#5d4037');
+        draw3DBox(t.x + 38, t.y, 19, 23, 8, isVipT ? '#ffd54f' : '#bcaaa4', isVipT ? '#7b1fa2' : '#8d6e63', '#4a148c');
 
-        if (t.dirty) { ctx.font = '23px Arial'; ctx.fillText('🍽️', t.x, t.y + 7); }
+        if (t.dirty) { ctx.font = '22px Arial'; ctx.fillText('🍽️', t.x, t.y + 7); }
         if (t.guest) {
           const g = t.guest;
           const mood = g.patience > 60 ? '😊' : (g.patience > 25 ? '😐' : '😡');
-          drawChar(g, g.x, g.y, g.walk, null, mood, null);
+          drawCharacter({
+            x: g.x, y: g.y, walk: g.walk, stack: null, species: 'human',
+            shirt: g.shirt, skin: g.skin, hair: g.hair, isVip: g.isVip,
+            hasGlasses: g.hasGlasses, hasHat: g.hasHat, mood: mood
+          });
           if (g.state === 'waiting') {
-            ctx.fillStyle = '#333'; ctx.fillRect(g.x - 18, g.y - 56, 36, 5);
+            ctx.fillStyle = '#333'; ctx.fillRect(g.x - 18, g.y - 54, 36, 5);
             ctx.fillStyle = g.patience > 35 ? '#00e676' : '#ff1744';
-            ctx.fillRect(g.x - 18, g.y - 56, 36 * (g.patience / 100), 5);
-            const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : '🍦');
+            ctx.fillRect(g.x - 18, g.y - 54, 36 * (g.patience / 100), 5);
+            const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : (g.order === 'ice' ? '🍦' : '🍹'));
             ctx.font = '21px Arial'; ctx.fillText(icon, t.x, t.y + 7);
           } else if (g.state === 'eating') {
-            const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : '🍦');
+            const icon = g.order === 'pizza' ? '🍕' : (g.order === 'coffee' ? '☕' : (g.order === 'ice' ? '🍦' : '🍹'));
             ctx.font = '21px Arial'; ctx.fillText(icon, t.x, t.y + 7);
           }
         }
       });
 
+      // طابور الزبائن
       queue.forEach(g => {
         const mood = g.patience > 60 ? '😊' : (g.patience > 25 ? '😐' : '😡');
-        drawChar(g, g.x, g.y, g.walk, null, mood, null);
-        ctx.fillStyle = '#333'; ctx.fillRect(g.x - 16, g.y - 52, 32, 4);
+        drawCharacter({
+          x: g.x, y: g.y, walk: g.walk, stack: null, species: 'human',
+          shirt: g.shirt, skin: g.skin, hair: g.hair, isVip: g.isVip,
+          hasGlasses: g.hasGlasses, hasHat: g.hasHat, mood: mood
+        });
+        ctx.fillStyle = '#333'; ctx.fillRect(g.x - 16, g.y - 50, 32, 4);
         ctx.fillStyle = g.patience > 35 ? '#00e676' : '#ff1744';
-        ctx.fillRect(g.x - 16, g.y - 52, 32 * (g.patience / 100), 4);
+        ctx.fillRect(g.x - 16, g.y - 50, 32 * (g.patience / 100), 4);
       });
 
-      if (save.hiredCleaner) drawChar({ name: 'Bubu', shirt: '#eceff1', skin: '#ffffff', hair: '#212121', panda: true }, cleanerAI.x, cleanerAI.y, cleanerAI.walk, cleanerAI.stack, '🧹', '#4fc3f7');
-      if (save.hiredPizzaWorker) drawChar({ name: 'Hunter', shirt: '#ff9800', skin: '#ffb300', hair: '#e65100', panda: false }, pizzaAI.x, pizzaAI.y, pizzaAI.walk, pizzaAI.stack, '🍕', '#ffffff');
-      if (save.hiredCoffeeWorker && save.builtCoffee) drawChar({ name: 'Max', shirt: '#6d4c41', skin: '#ffe0b2', hair: '#3e2723', panda: false }, coffeeAI.x, coffeeAI.y, coffeeAI.walk, coffeeAI.stack, '☕', '#d7ccc8');
-      if (save.hiredIceWorker && save.builtIce) drawChar({ name: 'Luna', shirt: '#f06292', skin: '#ffccbc', hair: '#ffd54f', panda: false }, iceAI.x, iceAI.y, iceAI.walk, iceAI.stack, '🍦', '#f8bbd0');
-
-      drawChar({ name: 'Tutu', shirt: '#ff5722', skin: '#ff8a65', hair: '#bf360c', panda: false }, player.x, player.y, player.walk, player.stack, null, '#ffffff');
-
-      const guide = getCurrentGuide();
-      if (guide.target) {
-        const arrowBounce = Math.sin(animTick * 0.14) * 7;
-        const ax = guide.target.x, ay = guide.target.y - 66 + arrowBounce;
-        ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(ax - 8, ay - 16); ctx.lineTo(ax + 8, ay - 16);
-        ctx.lineTo(ax + 8, ay - 4); ctx.lineTo(ax + 15, ay - 4);
-        ctx.lineTo(ax, ay + 12); ctx.lineTo(ax - 15, ay - 4);
-        ctx.lineTo(ax - 8, ay - 4); ctx.closePath();
-        ctx.fill(); ctx.stroke();
+      // 1. عاملة التنظيف Bubu (باندا على قدمين - الوحيدة باسم)
+      if (save.hiredBubu) {
+        drawCharacter({
+          x: workers.bubu.x, y: workers.bubu.y, walk: workers.bubu.walk, stack: workers.bubu.stack,
+          species: 'panda', shirt: '#0288d1', skin: '#ffffff', showName: 'Bubu', mood: '🧹'
+        });
       }
 
+      // 2. موظفا البيتزا (عدد 2 - قطان على قدمين بزي طهاة وبدون أسماء)
+      if (save.hiredTutu) {
+        drawCharacter({
+          x: workers.tutu.x, y: workers.tutu.y, walk: workers.tutu.walk, stack: workers.tutu.stack,
+          species: 'cat', shirt: '#ff7043', skin: '#ffccbc', hat: '#ffffff', trim: '#d32f2f'
+        });
+      }
+      if (save.hiredHunter) {
+        drawCharacter({
+          x: workers.hunter.x, y: workers.hunter.y, walk: workers.hunter.walk, stack: workers.hunter.stack,
+          species: 'cat', shirt: '#ff9800', skin: '#ffe0b2', hat: '#ffffff', trim: '#e65100'
+        });
+      }
+
+      // 3. عمال باقي الماكينات (بشر بأزياء عمل وبدون أسماء)
+      if (save.hiredCoffee && save.builtCoffee) {
+        drawCharacter({
+          x: workers.coffee.x, y: workers.coffee.y, walk: workers.coffee.walk, stack: workers.coffee.stack,
+          species: 'human', shirt: '#5d4037', skin: '#ffe0b2', hair: '#3e2723', trim: '#d7ccc8'
+        });
+      }
+      if (save.hiredIce && save.builtIce) {
+        drawCharacter({
+          x: workers.ice.x, y: workers.ice.y, walk: workers.ice.walk, stack: workers.ice.stack,
+          species: 'human', shirt: '#f06292', skin: '#ffccbc', hair: '#ffd54f', trim: '#ffffff'
+        });
+      }
+      if (save.hiredJuice && save.builtJuice) {
+        drawCharacter({
+          x: workers.juice.x, y: workers.juice.y, walk: workers.juice.walk, stack: workers.juice.stack,
+          species: 'human', shirt: '#43a047', skin: '#ffe0b2', hair: '#4e342e', trim: '#ffeb3b'
+        });
+      }
+
+      // 4. شخصيتك (بشري بالزي المختار من المتجر وبدون اسم)
+      const activeOutfit = OUTFITS.find(o => o.id === save.outfit) || OUTFITS[0];
+      drawCharacter({
+        x: player.x, y: player.y, walk: player.walk, stack: player.stack,
+        species: 'human', shirt: activeOutfit.shirt, skin: '#ffccbc',
+        hat: activeOutfit.hat, trim: activeOutfit.trim,
+        mood: player.turboTimer > 0 ? '⚡' : null
+      });
+
+      // النصوص العائمة وقصاصات الاحتفال
       for (let i = floats.length - 1; i >= 0; i--) {
         const f = floats[i]; f.y -= 0.7; f.life--;
-        ctx.font = 'bold 15px Arial'; ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);
+        ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = f.col;
+        ctx.fillText(f.txt, f.x, f.y);
         if (f.life <= 0) floats.splice(i, 1);
       }
+
+      confetti.forEach(c => {
+        c.x += c.vx; c.y += c.vy;
+        if (c.y > canvas.height) c.y = -10;
+        ctx.fillStyle = c.col;
+        ctx.fillRect(c.x, c.y, c.size, c.size * 0.6);
+      });
     }
 
-    function mainLoop() { updateAll(); drawAll(); requestAnimationFrame(mainLoop); }
-    updateTop(); mainLoop();
+    function mainLoop() {
+      updateAll();
+      drawAll();
+      requestAnimationFrame(mainLoop);
+    }
+
+    updateHud();
+    mainLoop();
   </script>
 </body>
 </html>
