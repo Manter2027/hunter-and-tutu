@@ -155,7 +155,7 @@ function initWorld() {
   for (let i = 0; i < 100; i++) spawnVil();
   for (let i = 0; i < 38; i++) spawnEnemy();
   window.tracks = []; window.smoke = [];
-
+} 
 function spawnVil() {
   let x, y;
   do { x = Math.random()*(WORLD-200)+100; y = Math.random()*(WORLD-200)+100; } while (mts.some(m => Math.hypot(x-m.x, y-m.y) < m.r+25));
