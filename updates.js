@@ -70,15 +70,35 @@ canvas.addEventListener('pointerdown', e => {
   Object.entries(stations).forEach(([k, s]) => { if (Math.hypot(x - s.x, y - s.y) < 48) { window.gameExt.broken[k] = false; player.tx = s.x + 36; player.ty = s.y; } });
   window.gameExt.tapRing = { x: player.tx, y: player.ty, alpha: 1 };
 });
-// === PART 4: Live Calculator Board, Critic & Delivery Auto-Serve ===
-const baseDraw = drawAll, baseUpdate = updateAll;
-updateAll = () => { baseUpdate(); ['mCoins','mPts','mStars'].forEach((id,i) => document.getElementById(id).innerText = [save.coins, save.points, gameExt.stars][i]); };
-drawAll = () => {
-  baseDraw(); ctx.fillStyle = '#4e342e'; ctx.fillRect(460, 18, 155, 58);
-  ctx.fillStyle = '#263238'; ctx.fillRect(12, 54, 210, 26); ctx.fillStyle = '#fff'; ctx.fillText(`🍕${gameExt.sold.pizza} ☕${gameExt.sold.coffee} 🍦${gameExt.sold.ice} 🍹${gameExt.sold.juice}`, 115, 71);
+// === FINAL UNIFIED ENGINE: Auto-Serve All Guests, Critic, Delivery, Live Board & Reset ===
+const origReset = resetGame, baseU = updateAll, baseD = drawAll;
+resetGame = () => { localStorage.removeItem('pizzeriaSoldCounts'); localStorage.removeItem('pizzeriaStars'); origReset(); };
+const ev = { c: null, d: null, t: 250 };
+const pickOrder = () => { const a = ['pizza']; if (save.builtCoffee) a.push('coffee'); if (save.builtIce) a.push('ice'); if (save.builtJuice) a.push('juice'); return a[Math.floor(Math.random() * a.length)]; };
+updateAll = () => {
+  baseU();
+  ['mCoins','mPts','mStars'].forEach((id,i) => { const el = document.getElementById(id); if (el) el.innerText = [save.coins, save.points, gameExt.stars.toFixed(1)][i]; });
+  tables.forEach(t => { if (t.guest?.state === 'eating' && !t.guest._ok) { t.guest._ok = 1; gameExt.sold[t.guest.order]++; saveGameExt(); } });
+  if (--ev.t <= 0 && !ev.c && !ev.d) { ev.t = 750; Math.random() < 0.5 ? ev.c = { o: pickOrder(), x: 375, y: 365, tm: 1500 } : ev.d = { o: pickOrder(), x: 375, y: 265, tm: 1300 }; }
+  [ev.c, ev.d].forEach((item, idx) => {
+    if (!item) return;
+    item.tm--;
+    const carrier = [player, workers.tutu, workers.hunter, workers.coffee, workers.ice, workers.juice].find(w => w?.stack?.includes(item.o) && Math.hypot(w.x - item.x, w.y - item.y) < 75);
+    if (carrier) {
+      carrier.stack.splice(carrier.stack.indexOf(item.o), 1);
+      gameExt.sold[item.o]++;
+      if (idx === 0) { gameExt.stars = Math.min(5, +(gameExt.stars + 0.5).toFixed(1)); save.coins += Math.round(30 * gameExt.stars); addFloat(item.x, item.y - 40, `⭐ ${gameExt.stars} Sterne!`, '#ffd600'); ev.c = null; }
+      else { const pay = Math.round(CONFIG.prices[item.o] * 1.8); save.coins += pay; addFloat(item.x, item.y - 40, `🛵 +${pay}€`, '#00e676'); ev.d = null; }
+      saveGameExt(); persist();
+    } else if (item.tm <= 0) { if (idx === 0) ev.c = null; else ev.d = null; }
+  });
 };
-// === PART 5: Live Counter Tracking, Critic & Delivery Hook ===
-setInterval(() => {
-  tables.forEach(t => { if (t.guest && t.guest.state === 'eating' && !t.guest._counted) { t.guest._counted = true; gameExt.sold[t.guest.order]++; saveGameExt(); } });
-  if (!extEvents.critic && !extEvents.delivery && Math.random() < 0.008) extEvents.delivery = { type: 'pizza', x: 375, y: 265, timer: 1200 };
-}, 100);
+drawAll = () => {
+  baseD();
+  ctx.fillStyle = '#4e342e'; ctx.fillRect(460, 18, 155, 58);
+  ctx.fillStyle = '#263238'; ctx.fillRect(12, 54, 210, 26); ctx.strokeStyle = '#ffa000'; ctx.strokeRect(12, 54, 210, 26);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(`🍕${gameExt.sold.pizza} ☕${gameExt.sold.coffee} 🍦${gameExt.sold.ice} 🍹${gameExt.sold.juice}`, 117, 71);
+  if (ev.c) { drawCharacter({ x: ev.c.x, y: ev.c.y, walk: 0, stack: null, species: 'human', shirt: '#212121', skin: '#ffe0b2', hair: '#9e9e9e', isVip: true, hasGlasses: true, mood: '🧐' }); ctx.fillStyle = '#ffd600'; ctx.fillRect(ev.c.x - 18, ev.c.y - 48, 36 * (ev.c.tm / 1500), 4); }
+  if (ev.d) { ctx.font = '24px Arial'; ctx.fillText(`🛵${ev.d.o === 'pizza' ? '🍕' : ev.d.o === 'coffee' ? '☕' : ev.d.o === 'ice' ? '🍦' : '🍹'}`, ev.d.x, ev.d.y); ctx.fillStyle = '#00e5ff'; ctx.fillRect(ev.d.x - 18, ev.d.y - 24, 36 * (ev.d.tm / 1300), 4); }
+};
