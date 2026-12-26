@@ -1,11 +1,20 @@
-// === PART 1: Responsive Screen, Modes & Mini-HUD ===
+// === PART 1 (FIXED FOR IPHONE & MOBILE): Full View, No Cropping & iOS Fullscreen ===
 (function initLayoutAndModes() {
   const style = document.createElement('style');
   style.textContent = `
-    body { padding: 0 !important; background: #120b07; }
-    .game-wrapper {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
       width: 100vw !important;
-      height: 100vh !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      background: #120b07 !important;
+    }
+    .game-wrapper {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
       max-width: none !important;
       border-radius: 0 !important;
       border: none !important;
@@ -14,29 +23,35 @@
       align-items: center;
     }
     canvas {
-      width: 100% !important;
-      height: 100% !important;
-      max-height: 100vh !important;
-      object-fit: contain;
-      transition: transform 0.25s ease;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      object-fit: contain !important;
+      display: block;
     }
     body.mode-handy canvas {
-      object-fit: cover;
-      transform: scale(1.12);
-      transform-origin: left center;
+      object-fit: fill !important;
+    }
+    body.ios-fullscreen .game-wrapper {
+      z-index: 9999 !important;
+      height: 100vh !important;
     }
     .hud-drawer {
-      max-height: calc(100vh - 68px) !important;
+      max-height: calc(100dvh - 65px) !important;
       overflow-y: auto !important;
-      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      z-index: 10005 !important;
+    }
+    .menu-toggle-btn {
+      z-index: 10006 !important;
     }
     .mini-top-hud {
       position: fixed;
-      top: 10px;
-      left: 10px;
-      z-index: 28;
+      top: 8px;
+      left: 8px;
+      z-index: 10004;
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       pointer-events: none;
     }
@@ -44,11 +59,10 @@
       background: rgba(30, 22, 18, 0.88);
       border: 1.5px solid #ffa000;
       color: #fff;
-      padding: 5px 11px;
-      border-radius: 12px;
+      padding: 4px 9px;
+      border-radius: 10px;
       font-weight: bold;
-      font-size: 0.85rem;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+      font-size: 0.78rem;
     }
     .mode-switch-row {
       display: flex;
@@ -71,10 +85,27 @@
       background: #ff6f00;
       color: #fff;
     }
+    #rotateHint {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(230, 81, 0, 0.94);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      z-index: 10003;
+      pointer-events: none;
+    }
+    @media (max-width: 768px) and (orientation: portrait) {
+      #rotateHint { display: block; }
+    }
   `;
   document.head.appendChild(style);
 
-  // شريط علوي مصغر يظهر دائماً دون فتح القائمة
   const miniHud = document.createElement('div');
   miniHud.className = 'mini-top-hud';
   miniHud.innerHTML = `
@@ -85,15 +116,19 @@
   `;
   document.body.appendChild(miniHud);
 
-  // أزرار أوضاع الشاشة داخل القائمة المنسدلة
+  const rotateHint = document.createElement('div');
+  rotateHint.id = 'rotateHint';
+  rotateHint.innerText = '📱 Für beste Sicht Handy drehen 🔄';
+  document.body.appendChild(rotateHint);
+
   const hudBtns = document.querySelector('.hud-btns');
   if (hudBtns) {
     const row = document.createElement('div');
     row.className = 'mode-switch-row';
     row.innerHTML = `
-      <button id="btnModePC" class="active-mode">🖥️ PC</button>
-      <button id="btnModeHandy">📱 Handy</button>
-      <button id="btnModeFull">⛶ Vollbild</button>
+      <button id="btnModePC" class="active-mode">🖥️ Standard</button>
+      <button id="btnModeHandy">📱 Vollbild-Fit</button>
+      <button id="btnModeFull">⛶ Max</button>
     `;
     hudBtns.appendChild(row);
 
@@ -106,15 +141,26 @@
 
     document.getElementById('btnModePC').onclick = () => setMode('pc');
     document.getElementById('btnModeHandy').onclick = () => setMode('handy');
+
+    // زر تكبير يعمل على كل الأجهزة بما فيها iPhone Safari
     document.getElementById('btnModeFull').onclick = () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        req.call(el).catch(() => document.body.classList.toggle('ios-fullscreen'));
+      } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
       } else {
-        document.exitFullscreen().catch(() => {});
+        document.body.classList.toggle('ios-fullscreen');
+        window.scrollTo(0, 1);
       }
     };
 
-    if (localStorage.getItem('pizzeriaViewMode') === 'handy') setMode('handy');
+    // تفعيل وضع الهاتف تلقائياً إذا كان الجهاز هاتفاً
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const savedMode = localStorage.getItem('pizzeriaViewMode');
+    if (savedMode === 'handy' || (!savedMode && isMobile)) setMode('handy');
   }
 })();
 // === PART 2: Smart Tap Target, Staff Boost & Live Mini-HUD ===
