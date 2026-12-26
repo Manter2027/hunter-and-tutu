@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wanderburg HTML - قلعة على عجلات</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #1e272e; color: #fff; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  canvas { background: #588157; display: block; box-shadow: 0 0 30px rgba(0,0,0,0.6); }
+  
+  #ui { position: absolute; top: 15px; right: 20px; left: 20px; display: flex; justify-content: space-between; pointer-events: none; font-size: 18px; font-weight: bold; text-shadow: 1px 1px 3px #000; }
+  .stat-box { background: rgba(0, 0, 0, 0.55); padding: 10px 18px; border-radius: 8px; border: 2px solid #a3b18a; }
+  
+  #upgrade-modal, #gameover-modal {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8); display: none; flex-direction: column;
+    justify-content: center; align-items: center; z-index: 10;
+  }
+  .modal-title { font-size: 32px; color: #ffd166; margin-bottom: 20px; }
+  .cards { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+  .card {
+    background: #2f3e46; border: 3px solid #84a98c; border-radius: 12px;
+    padding: 20px; width: 220px; text-align: center; cursor: pointer; transition: 0.2s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: #ffd166; background: #354f52; }
+  .card h3 { color: #ffd166; margin-bottom: 10px; }
+  .card p { font-size: 14px; color: #cad2c5; }
+  
+  button.restart-btn {
+    padding: 12px 30px; font-size: 20px; background: #e63946; color: #fff;
+    border: none; border-radius: 8px; cursor: pointer; margin-top: 20px; font-weight: bold;
+  }
+  button.restart-btn:hover { background: #d62828; }
+  #controls-hint { position: absolute; bottom: 15px; color: #dad7cd; font-size: 14px; background: rgba(0,0,0,0.4); padding: 6px 14px; border-radius: 20px; }
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <div class="stat-box">🏰 المستوى: <span id="lvl">1</span> | الحجم: <span id="size-val">100%</span></div>
+  <div class="stat-box">❤️ الصحة: <span id="hp">100</span> / <span id="max-hp">100</span></div>
+  <div class="stat-box">⚡ النيترو: <span id="nitro">100</span>%</div>
+  <div class="stat-box">🏆 النقاط: <span id="score">0</span></div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+<div id="controls-hint">التحكم: الأسهم أو WASD للحركة | زر Shift أو المسافة لتفعيل النيترو السريع</div>
+
+<div id="upgrade-modal">
+  <div class="modal-title">⬆️ ترقية القلعة! اختر تطويراً</div>
+  <div class="cards" id="upgrade-cards"></div>
+</div>
+
+<div id="gameover-modal">
+  <div class="modal-title" style="color: #e63946;">💥 تحطمت قلعتك!</div>
+  <p style="font-size: 22px;">النتيجة النهائية: <span id="final-score">0</span></p>
+  <button class="restart-btn" onclick="resetGame()">العب مجدداً</button>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+// حالة اللعبة
+let paused = false;
+let gameOver = false;
+let score = 0;
+const keys = {};
+
+window.addEventListener('keydown', e => keys[e.code] = true);
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+// الكاميرا والعالم
+const WORLD_SIZE = 3000;
+const camera = { x: 0, y: 0 };
+
+// قلعة اللاعب
+const player = {
+  x: WORLD_SIZE / 2,
+  y: WORLD_SIZE / 2,
+  radius: 28,
+  speed: 3.2,
+  angle: 0,
+  hp: 100,
+  maxHp: 100,
+  xp: 0,
+  nextXp: 50,
+  level: 1,
+  nitro: 100,
+  cannons: 1,
+  fireRate: 55,
+  fireTimer: 0,
+  bulletDamage: 20,
+  ramDamage: 15
+};
+
+let villages = [];
+let enemies = [];
+let bullets = [];
+let particles = [];
+
+// إنشاء القرى والأعداء
+function spawnVillage() {
+  villages.push({
+    x: Math.random() * (WORLD_SIZE - 100) + 50,
+    y: Math.random() * (WORLD_SIZE - 100) + 50,
+    radius: 14,
+    xp: 15,
+    heal: 5
+  });
+}
+
+function spawnEnemy() {
+  const scale = 1 + (player.level - 1) * 0.18 + (Math.random() * 0.4 - 0.1);
+  const radius = Math.max(20, 24 * scale);
+  let ex, ey;
+  do {
+    ex = Math.random() * (WORLD_SIZE - 200) + 100;
+    ey = Math.random() * (WORLD_SIZE - 200) + 100;
+  } while (Math.hypot(ex - player.x, ey - player.y) < 500);
+
+  enemies.push({
+    x: ex,
+    y: ey,
+    radius: radius,
+    speed: Math.max(1.4, 2.5 - scale * 0.2),
+    hp: Math.round(45 * scale),
+    maxHp: Math.round(45 * scale),
+    fireTimer: Math.random() * 60,
+    xp: Math.round(35 * scale)
+  });
+}
+
+function initWorld() {
+  villages = [];
+  enemies = [];
+  bullets = [];
+  particles = [];
+  for (let i = 0; i < 65; i++) spawnVillage();
+  for (let i = 0; i < 14; i++) spawnEnemy();
+}
+
+function createParticles(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = Math.random() * 4 + 1;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 25, color });
+  }
+}
+
+// نظام الترقية (Roguelike Upgrades)
+const upgradePool = [
+  { title: "مدفع إضافي", desc: "يزيد عدد المدافع المثبتة على قلعتك (+1 مدفع)", apply: () => player.cannons++ },
+  { title: "ذخيرة متفجرة", desc: "يزيد ضرر القذائف بنسبة +35%", apply: () => player.bulletDamage = Math.round(player.bulletDamage * 1.35) },
+  { title: "تلقيم سريع", desc: "يزيد سرعة إطلاق النار بنسبة +25%", apply: () => player.fireRate = Math.max(12, Math.round(player.fireRate * 0.75)) },
+  { title: "تدريع ثقيل", desc: "يزيد الصحة القصوى +40 ويعالج القلعة بالكامل", apply: () => { player.maxHp += 40; player.hp = player.maxHp; } },
+  { title: "مطرقة الصدم", desc: "يزيد ضرر الاصطدام بالأعداء +25 وتوسيع القلعة", apply: () => { player.ramDamage += 25; player.radius += 4; } },
+  { title: "محرك بخاري مطور", desc: "يزيد سرعة حركة القلعة والنيترو", apply: () => { player.speed += 0.6; player.nitro = 100; } }
+];
+
+function triggerUpgrade() {
+  paused = true;
+  const modal = document.getElementById('upgrade-modal');
+  const container = document.getElementById('upgrade-cards');
+  container.innerHTML = '';
+
+  const choices = [...upgradePool].sort(() => 0.5 - Math.random()).slice(0, 3);
+  choices.forEach(upg => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h3>${upg.title}</h3><p>${upg.desc}</p>`;
+    card.onclick = () => {
+      upg.apply();
+      modal.style.display = 'none';
+      paused = false;
+    };
+    container.appendChild(card);
+  });
+
+  modal.style.display = 'flex';
+}
+
+function gainXp(amount) {
+  player.xp += amount;
+  score += amount * 10;
+  if (player.xp >= player.nextXp) {
+    player.xp -= player.nextXp;
+    player.level++;
+    player.nextXp = Math.round(player.nextXp * 1.35);
+    player.radius += 3; // القلعة تكبر مع كل مستوى
+    triggerUpgrade();
+  }
+}
+
+// التحديث المنطقي
+function update() {
+  if (paused || gameOver) return;
+
+  // حركة اللاعب
+  let dx = 0, dy = 0;
+  if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+  if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+  if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+  if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+
+  let currentSpeed = player.speed;
+  if ((keys['ShiftLeft'] || keys['ShiftRight'] || keys['Space']) && player.nitro > 0 && (dx !== 0 || dy !== 0)) {
+    currentSpeed *= 1.75;
+    player.nitro = Math.max(0, player.nitro - 0.8);
+  } else {
+    player.nitro = Math.min(100, player.nitro + 0.25);
+  }
+
+  if (dx !== 0 || dy !== 0) {
+    const len = Math.hypot(dx, dy);
+    player.x += (dx / len) * currentSpeed;
+    player.y += (dy / len) * currentSpeed;
+    player.angle = Math.atan2(dy, dx);
+  }
+
+  player.x = Math.max(player.radius, Math.min(WORLD_SIZE - player.radius, player.x));
+  player.y = Math.max(player.radius, Math.min(WORLD_SIZE - player.radius, player.y));
+
+  // الكاميرا تتبع اللاعب
+  camera.x = player.x - canvas.width / 2;
+  camera.y = player.y - canvas.height / 2;
+
+  // التهام القرى
+  for (let i = villages.length - 1; i >= 0; i--) {
+    const v = villages[i];
+    const dist = Math.hypot(player.x - v.x, player.y - v.y);
+    if (dist < player.radius + v.radius) {
+      createParticles(v.x, v.y, '#ffd166', 8);
+      player.hp = Math.min(player.maxHp, player.hp + v.heal);
+      gainXp(v.xp);
+      villages.splice(i, 1);
+      spawnVillage();
+    }
+  }
+
+  // إطلاق النار التلقائي نحو أقرب عدو
+  player.fireTimer++;
+  if (player.fireTimer >= player.fireRate && enemies.length > 0) {
+    let nearest = null;
+    let minDist = 480;
+    enemies.forEach(e => {
+      const d = Math.hypot(e.x - player.x, e.y - player.y);
+      if (d < minDist) { minDist = d; nearest = e; }
+    });
+
+    if (nearest) {
+      player.fireTimer = 0;
+      const baseAngle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+      for (let c = 0; c < player.cannons; c++) {
+        const spread = (c - (player.cannons - 1) / 2) * 0.16;
+        bullets.push({
+          x: player.x,
+          y: player.y,
+          vx: Math.cos(baseAngle + spread) * 8,
+          vy: Math.sin(baseAngle + spread) * 8,
+          damage: player.bulletDamage,
+          fromPlayer: true,
+          life: 65
+        });
+      }
+    }
+  }
+
+  // تحديث الأعداء
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    const dist = Math.hypot(player.x - e.x, player.y - e.y);
+    const angleToPlayer = Math.atan2(player.y - e.y, player.x - e.x);
+
+    if (dist < 650) {
+      // إذا كان اللاعب أكبر بكثير يهرب العدو، وإلا يهاجم
+      const dir = (player.radius > e.radius * 1.25) ? -1 : 1;
+      e.x += Math.cos(angleToPlayer) * e.speed * dir;
+      e.y += Math.sin(angleToPlayer) * e.speed * dir;
+
+      e.fireTimer++;
+      if (e.fireTimer >= 95 && dist < 450) {
+        e.fireTimer = 0;
+        bullets.push({
+          x: e.x, y: e.y,
+          vx: Math.cos(angleToPlayer) * 5.5,
+          vy: Math.sin(angleToPlayer) * 5.5,
+          damage: 10,
+          fromPlayer: false,
+          life: 70
+        });
+      }
+    }
+
+    // تصادم القلاع (دهس / صدم)
+    if (dist < player.radius + e.radius) {
+      if (player.radius >= e.radius) {
+        e.hp -= player.ramDamage * 0.25;
+        player.hp -= 0.3;
+      } else {
+        player.hp -= 0.8;
+      }
+      createParticles((player.x + e.x) / 2, (player.y + e.y) / 2, '#e63946', 2);
+    }
+
+    if (e.hp <= 0) {
+      createParticles(e.x, e.y, '#e63946', 18);
+      gainXp(e.xp);
+      enemies.splice(i, 1);
+      spawnEnemy();
+    }
+  }
+
+  // تحديث القذائف
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx;
+    b.y += b.vy;
+    b.life--;
+
+    if (b.fromPlayer) {
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j];
+        if (Math.hypot(b.x - e.x, b.y - e.y) < e.radius + 6) {
+          e.hp -= b.damage;
+          createParticles(b.x, b.y, '#fca311', 5);
+          b.life = 0;
+          break;
+        }
+      }
+    } else {
+      if (Math.hypot(b.x - player.x, b.y - player.y) < player.radius + 5) {
+        player.hp -= b.damage;
+        createParticles(b.x, b.y, '#e63946', 5);
+        b.life = 0;
+      }
+    }
+
+    if (b.life <= 0) bullets.splice(i, 1);
+  }
+
+  // الجزيئات
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  // التحقق من الخسارة
+  if (player.hp <= 0) {
+    player.hp = 0;
+    gameOver = true;
+    document.getElementById('final-score').innerText = score;
+    document.getElementById('gameover-modal').style.display = 'flex';
+  }
+
+  // تحديث الواجهة
+  document.getElementById('lvl').innerText = player.level;
+  document.getElementById('size-val').innerText = Math.round((player.radius / 28) * 100) + '%';
+  document.getElementById('hp').innerText = Math.ceil(player.hp);
+  document.getElementById('max-hp').innerText = player.maxHp;
+  document.getElementById('nitro').innerText = Math.round(player.nitro);
+  document.getElementById('score').innerText = score;
+}
+
+// رسم القلعة بشكل هندسي
+function drawCastle(x, y, radius, color, isPlayer = false) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // ظل القلعة
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath();
+  ctx.arc(4, 6, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // العجلات
+  ctx.fillStyle = '#2b2d42';
+  const wSize = radius * 0.35;
+  ctx.fillRect(-radius - 3, -radius * 0.6, 6, wSize);
+  ctx.fillRect(radius - 3, -radius * 0.6, 6, wSize);
+  ctx.fillRect(-radius - 3, radius * 0.25, 6, wSize);
+  ctx.fillRect(radius - 3, radius * 0.25, 6, wSize);
+
+  // جسم القلعة الرئيسي
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#1d3557';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // أبراج القلعة الداخلية
+  ctx.fillStyle = isPlayer ? '#f1faee' : '#ffb703';
+  const turretOffset = radius * 0.5;
+  [[-1,-1], [1,-1], [-1,1], [1,1]].forEach(([ox, oy]) => {
+    ctx.beginPath();
+    ctx.arc(ox * turretOffset, oy * turretOffset, radius * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // البرج المركزي
+  ctx.fillStyle = isPlayer ? '#457b9d' : '#9b2226';
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// الرسم الكامل
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(-camera.x, -camera.y);
+
+  // شبكة الأرضية لإظهار الحركة
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 2;
+  const gridSize = 100;
+  for (let x = 0; x <= WORLD_SIZE; x += gridSize) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_SIZE); ctx.stroke();
+  }
+  for (let y = 0; y <= WORLD_SIZE; y += gridSize) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke();
+  }
+
+  // حدود الخريطة
+  ctx.strokeStyle = '#bc4749';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+  // رسم القرى (منازل صغيرة)
+  villages.forEach(v => {
+    ctx.fillStyle = '#e9c46a';
+    ctx.fillRect(v.x - 10, v.y - 8, 20, 16);
+    ctx.fillStyle = '#e76f51';
+    ctx.beginPath();
+    ctx.moveTo(v.x - 12, v.y - 8);
+    ctx.lineTo(v.x, v.y - 18);
+    ctx.lineTo(v.x + 12, v.y - 8);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  // رسم القلاع المعادية
+  enemies.forEach(e => {
+    drawCastle(e.x, e.y, e.radius, '#d62828', false);
+    // شريط صحة العدو
+    const barW = e.radius * 1.6;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(e.x - barW / 2, e.y - e.radius - 14, barW, 6);
+    ctx.fillStyle = '#52b788';
+    ctx.fillRect(e.x - barW / 2, e.y - e.radius - 14, barW * (e.hp / e.maxHp), 6);
+  });
+
+  // رسم قلعة اللاعب
+  drawCastle(player.x, player.y, player.radius, '#1d3557', true);
+
+  // شريط الخبرة أسفل اللاعب
+  const xpW = player.radius * 1.8;
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(player.x - xpW / 2, player.y + player.radius + 10, xpW, 6);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(player.x - xpW / 2, player.y + player.radius + 10, xpW * (player.xp / player.nextXp), 6);
+
+  // القذائف
+  bullets.forEach(b => {
+    ctx.fillStyle = b.fromPlayer ? '#ffd166' : '#ff4d6d';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // الجزيئات
+  particles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  });
+
+  ctx.restore();
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function resetGame() {
+  player.x = WORLD_SIZE / 2;
+  player.y = WORLD_SIZE / 2;
+  player.radius = 28;
+  player.speed = 3.2;
+  player.hp = 100;
+  player.maxHp = 100;
+  player.xp = 0;
+  player.nextXp = 50;
+  player.level = 1;
+  player.nitro = 100;
+  player.cannons = 1;
+  player.fireRate = 55;
+  player.bulletDamage = 20;
+  player.ramDamage = 15;
+  score = 0;
+  gameOver = false;
+  paused = false;
+  document.getElementById('gameover-modal').style.display = 'none';
+  initWorld();
+}
+
+initWorld();
+loop();
+</script>
+</body>
+</html>
