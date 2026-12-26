@@ -108,7 +108,7 @@ function boot3D(cls) {
   document.getElementById('startPanel').style.display = 'none';
   if (window.THREE) { setupScene(); return; }
   const s = document.createElement('script');
-  s.src = 'https://cloudflare.com' + 'r128/three.min.js';
+  s.src = 'https://' + 'cdnjs.cloudflare.' + 'com/ajax/libs/' + 'three.js/r128/' + 'three.min.js';
   s.onload = setupScene;
   document.head.appendChild(s);
 }
